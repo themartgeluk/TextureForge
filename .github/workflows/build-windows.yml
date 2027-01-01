@@ -7,7 +7,6 @@ on:
     paths:
       - "index.html"
       - "package.json"
-      - "package-lock.json"
       - "vite.config.ts"
       - "src-tauri/**"
       - ".github/workflows/build-windows.yml"
@@ -47,6 +46,11 @@ jobs:
             git commit -m "Add reproducible npm package lock"
             git push
           fi
+
+      - name: Check frontend JavaScript syntax
+        shell: bash
+        run: |
+          node --check <(sed -n '/<script type="module">/,/<\/script>/p' index.html | sed '1d;$d')
 
       - name: Install frontend dependencies
         run: npm ci --no-audit --no-fund
