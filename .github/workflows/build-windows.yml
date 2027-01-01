@@ -7,7 +7,19 @@ on:
     paths:
       - "index.html"
       - "package.json"
+      - "package-lock.json"
       - "vite.config.ts"
+      - "src/**"
+      - "src-tauri/**"
+      - ".github/workflows/build-windows.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "package.json"
+      - "package-lock.json"
+      - "vite.config.ts"
+      - "src/**"
       - "src-tauri/**"
       - ".github/workflows/build-windows.yml"
 
@@ -30,18 +42,6 @@ jobs:
         with:
           node-version: 22
 
-      - name: Generate and commit reproducible npm lockfile
-        shell: bash
-        run: |
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json
-          if ! git diff --cached --quiet; then
-            git commit -m "Add reproducible npm package lock"
-            git push
-          fi
-
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -54,6 +54,9 @@ jobs:
 
       - name: Install frontend dependencies
         run: npm ci --no-audit --no-fund
+
+      - name: Validate bundled Bedrock atlas definitions
+        run: npm run validate:bedrock
 
       - name: Generate app icons
         run: npm run tauri -- icon src-tauri/icons/icon.svg --output src-tauri/icons
