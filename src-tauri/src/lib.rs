@@ -142,7 +142,7 @@ fn api_error(value: &Value, fallback: &str) -> String {
 #[tauri::command]
 async fn start_microsoft_device_flow(state: State<'_, MicrosoftAuthState>, client_id: String) -> Result<DeviceCodeInfo, String> {
   if client_id.trim().is_empty() { return Err("Microsoft app Client ID is missing".into()); }
-  let client = reqwest::Client::new();
+  let client = reqwest::Client::builder().timeout(Duration::from_secs(20)).build().map_err(|e| format!("Could not initialize Microsoft network client: {e}"))?;
   let response = client.post("https://login.microsoftonline.com/consumers/oauth2/v2.0/devicecode")
     .form(&[("client_id", client_id.trim()), ("scope", "XboxLive.signin offline_access")])
     .send().await.map_err(|e| format!("Could not reach Microsoft sign-in: {e}"))?;
@@ -194,6 +194,8 @@ async fn complete_microsoft_device_sign_in(state: State<'_, MicrosoftAuthState>)
       _ => return Err(api_error(&body, "Microsoft sign-in failed")),
     }
   };
+  *state.flow.lock().map_err(|_| "Authentication state is unavailable")? = None;
+
   let xbox_response = client.post("https://user.auth.xboxlive.com/user/authenticate")
     .header("Accept", "application/json").json(&json!({
       "Properties": {"AuthMethod":"RPS","SiteName":"user.auth.xboxlive.com","RpsTicket":format!("d={microsoft_token}")},
