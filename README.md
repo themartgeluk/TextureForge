@@ -10,7 +10,7 @@ A Minecraft-inspired resource-pack studio with a Tauri 2 Windows desktop app.
 - Project backup and restore
 - Windows desktop detection for Java and Bedrock installation folders
 - Direct resource-pack installation into the detected Java or Bedrock resource-pack directory
-- Microsoft device-code sign-in scaffold with Xbox authentication and gamertag lookup
+- Native Microsoft device-code sign-in with Xbox authentication and gamertag lookup; tokens are kept in desktop-process memory only
 
 ## Run the web workspace
 ```bash
@@ -25,7 +25,7 @@ npm run tauri dev
 ```
 
 ## Microsoft sign-in setup
-Register a public-client app in Microsoft Entra and configure it for personal Microsoft accounts. Add the app's client ID in TextureForge's Minecraft panel. The app uses Microsoft's device-code flow and Xbox authentication; it never asks for a Microsoft password. Account authentication and gamertag lookup require the app registration to be configured and are not yet verified against a production app registration.
+TextureForge is configured with a public-client app registration for personal Microsoft accounts and uses Microsoft's device-code flow. The sign-in code is shown in the Minecraft panel; complete sign-in at Microsoft's verification page, then press “I've signed in”. OAuth, Xbox Live, and XSTS requests run in the native Tauri backend to avoid browser CORS restrictions. Tokens are held in memory only and are not written to localStorage or project backups. The Xbox gamertag can be retrieved even if the optional Minecraft Services profile exchange is unavailable. The live sign-in flow still needs a real account test.
 
 ## Current limitations
 - Java/Bedrock detection checks common Windows installation locations; custom launcher paths and alternate package IDs may not be detected.
