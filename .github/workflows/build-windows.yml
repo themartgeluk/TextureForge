@@ -58,6 +58,9 @@ jobs:
       - name: Validate bundled Bedrock atlas definitions
         run: npm run validate:bedrock
 
+      - name: Run editor and export regression tests
+        run: npm test
+
       - name: Generate app icons
         run: npm run tauri -- icon src-tauri/icons/icon.svg --output src-tauri/icons
 
