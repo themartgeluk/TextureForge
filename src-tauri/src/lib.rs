@@ -57,17 +57,32 @@ fn install_resource_pack(edition: String, pack_name: String, archive_base64: Str
   if !has_manifest { return Err(format!("This archive is missing {expected_file}; it does not look like a valid {} pack", edition)); }
   let folder = target_root.join(clean_pack_name(&pack_name));
   if folder.exists() { return Err(format!("A pack named {} is already installed. Remove or rename it in Minecraft first.", folder.file_name().unwrap_or_default().to_string_lossy())); }
-  fs::create_dir_all(&folder).map_err(|e| format!("Could not create Minecraft resource-pack folder: {e}"))?;
-  for i in 0..archive.len() {
-    let mut file = archive.by_index(i).map_err(|e| format!("Could not read pack file: {e}"))?;
-    let Some(relative) = file.enclosed_name().map(Path::to_path_buf) else { continue };
-    let output = folder.join(relative);
-    if file.is_dir() { fs::create_dir_all(&output).map_err(|e| e.to_string())?; continue; }
-    if let Some(parent) = output.parent() { fs::create_dir_all(parent).map_err(|e| e.to_string())?; }
-    let mut out = fs::File::create(&output).map_err(|e| format!("Could not write pack file: {e}"))?;
-    let mut contents = Vec::new();
-    file.read_to_end(&mut contents).map_err(|e| e.to_string())?;
-    std::io::Write::write_all(&mut out, &contents).map_err(|e| format!("Could not save pack file: {e}"))?;
+  fs::create_dir_all(&target_root).map_err(|e| format!("Could not create Minecraft resource-pack folder: {e}"))?;
+  let staging = target_root.join(format!(".textureforge-install-{}", std::process::id()));
+  if staging.exists() { fs::remove_dir_all(&staging).map_err(|e| format!("Could not clear previous temporary install: {e}"))?; }
+  fs::create_dir(&staging).map_err(|e| format!("Could not create temporary install folder: {e}"))?;
+  let extraction = (|| -> Result<(), String> {
+    for i in 0..archive.len() {
+      let mut file = archive.by_index(i).map_err(|e| format!("Could not read pack file: {e}"))?;
+      let Some(relative) = file.enclosed_name() else { continue };
+      let output = staging.join(relative);
+      if file.is_dir() { fs::create_dir_all(&output).map_err(|e| e.to_string())?; continue; }
+      if let Some(parent) = output.parent() { fs::create_dir_all(parent).map_err(|e| e.to_string())?; }
+      let mut out = fs::File::create(&output).map_err(|e| format!("Could not write pack file: {e}"))?;
+      let mut contents = Vec::new();
+      file.read_to_end(&mut contents).map_err(|e| e.to_string())?;
+      std::io::Write::write_all(&mut out, &contents).map_err(|e| format!("Could not save pack file: {e}"))?;
+    }
+    if !staging.join(expected_file).is_file() { return Err(format!("Archive is missing its root {expected_file} file")); }
+    Ok(())
+  })();
+  if let Err(error) = extraction {
+    let _ = fs::remove_dir_all(&staging);
+    return Err(error);
+  }
+  if let Err(error) = fs::rename(&staging, &folder) {
+    let _ = fs::remove_dir_all(&staging);
+    return Err(format!("Could not finish installing the pack: {error}"));
   }
   Ok(folder.to_string_lossy().to_string())
 }
