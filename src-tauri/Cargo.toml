@@ -1,6 +1,6 @@
 [package]
 name = "textureforge"
-version = "0.2.0"
+version = "0.3.0"
 description = "Minecraft resource pack studio"
 authors = ["TextureForge"]
 edition = "2021"
