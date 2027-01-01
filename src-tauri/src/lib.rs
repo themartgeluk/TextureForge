@@ -50,6 +50,9 @@ fn install_resource_pack(edition: String, pack_name: String, archive_base64: Str
   let raw = STANDARD.decode(archive_base64).map_err(|_| "Pack data was not valid base64")?;
   if raw.len() > 100 * 1024 * 1024 { return Err("Pack is larger than the 100 MB install limit".into()); }
   let mut archive = zip::ZipArchive::new(Cursor::new(raw)).map_err(|e| format!("Invalid resource pack archive: {e}"))?;
+  if archive.len() > 10000 { return Err("Pack contains too many files (10,000 maximum)".into()); }
+  let expanded: u64 = (0..archive.len()).map(|i| archive.by_index(i).map(|f| f.size()).unwrap_or(0)).sum();
+  if expanded > 250 * 1024 * 1024 { return Err("Expanded pack is larger than the 250 MB safety limit".into()); }
   let has_manifest = (0..archive.len()).any(|i| archive.by_index(i).map(|f| f.name() == expected_file).unwrap_or(false));
   if !has_manifest { return Err(format!("This archive is missing {expected_file}; it does not look like a valid {} pack", edition)); }
   let folder = target_root.join(clean_pack_name(&pack_name));
