@@ -1,20 +1,33 @@
 # TextureForge
 
-A browser-based Minecraft resource-pack texture editor.
+A Minecraft-inspired resource-pack studio moving toward a native desktop app.
 
-## Run locally
+## Current foundation
+- Multiple independent resource-pack projects
+- Per-project edition and Minecraft version settings
+- Project duplication and deletion
+- Live release-version discovery from Mojang's version manifest
+- Texture-path discovery from the selected version's official asset index
+- Minecraft-inspired dark workspace
+- Tauri 2 desktop application scaffold
 
+## Run the web workspace
 ```bash
 npm install
 npm run dev
 ```
 
-## Features
+## Run the desktop app
+Install the Tauri 2 prerequisites for your operating system, then:
+```bash
+npm run tauri dev
+```
 
-- Pixel-art canvas with pencil, eraser, fill, line, rectangle and eyedropper tools
-- Texture library grouped by Minecraft asset type
-- Palette, layers, import PNG, resolution controls, undo and redo
-- Local project save
-- ZIP export with Java resource-pack metadata or a Bedrock manifest
+## Next milestones
+1. Download actual texture PNGs from the asset index and show real thumbnails.
+2. Build the pixel editor and per-texture project storage.
+3. Generate valid Java resource-pack ZIPs (pack.mcmeta + assets/minecraft/...).
+4. Add native Minecraft detection, install and launch integration.
+5. Add Bedrock manifest and .mcpack export.
 
-Texture editing runs locally in the browser.
+The current Export project action saves an editable project backup, not a finished Minecraft resource pack yet.
