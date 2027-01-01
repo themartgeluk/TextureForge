@@ -33,7 +33,7 @@ jobs:
           targets: x86_64-pc-windows-msvc
 
       - name: Install frontend dependencies
-        run: npm install
+        run: npm install --no-audit --no-fund
 
       - name: Generate app icons
         run: npm run tauri -- icon src-tauri/icons/icon.svg --output src-tauri/icons
