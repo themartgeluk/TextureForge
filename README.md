@@ -73,7 +73,7 @@ The bundled files `src/bedrock/terrain_texture.json` and `src/bedrock/item_textu
 
 Texture-to-atlas resolution uses the bundled atlas keys and paths plus a small set of explicit Java-to-Bedrock naming aliases. When an edited block or item texture has no verified atlas mapping, export stops with an explanatory error instead of inventing an atlas entry. Existing atlas variants are retained; only the matching path is replaced.
 
-Mojang's sample files are third-party source data. Minecraft and Mojang are trademarks of Microsoft Corporation; TextureForge is an independent community project and is not affiliated with or endorsed by Mojang or Microsoft. Review the upstream repository's terms before redistributing modified copies of its sample data.
+Mojang's upstream repository states: "By downloading the files in this repository, you agree to the Minecraft End User License Agreement and that these files are subject to its terms." See the [Minecraft EULA](https://www.minecraft.net/en-us/eula) and the [bedrock-samples LICENSE.md](https://github.com/Mojang/bedrock-samples/blob/8f675ac1018d3c170a8cc1027421275c7867ad2b/LICENSE.md) before using or redistributing those sample definitions. Minecraft and Mojang are trademarks of Microsoft Corporation; TextureForge is an independent community project and is not affiliated with or endorsed by Mojang or Microsoft.
 
 **Compatibility status:** Atlas definitions are bundled and the export structure is generated from them, but the resulting packs have not been opened in a real Bedrock installation. Full Bedrock runtime compatibility is not claimed.
 
