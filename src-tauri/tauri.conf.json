@@ -10,15 +10,20 @@
     "frontendDist": "../dist"
   },
   "app": {
-    "windows": [{
-      "title": "TextureForge — Minecraft Resource Pack Studio",
-      "width": 1440,
-      "height": 900,
-      "minWidth": 900,
-      "minHeight": 620,
-      "resizable": true
-    }],
-    "security": { "csp": null }
+    "windows": [
+      {
+        "title": "TextureForge — Minecraft Resource Pack Studio",
+        "width": 1440,
+        "height": 900,
+        "minWidth": 900,
+        "minHeight": 620,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": null
+    },
+    "withGlobalTauri": true
   },
   "bundle": {
     "active": true,
