@@ -103,6 +103,7 @@ struct DeviceFlow {
   expires_at: Instant,
 }
 struct MicrosoftAccount {
+  gamertag: String,
   microsoft_access_token: String,
   xbox_token: String,
   xsts_token: String,
@@ -130,6 +131,8 @@ struct DeviceCodeInfo {
 }
 #[derive(Serialize)]
 struct MicrosoftSignInResult { gamertag: String, minecraft_profile: bool }
+#[derive(Serialize)]
+struct MicrosoftAuthStatus { connected: bool, gamertag: Option<String> }
 
 fn api_error(value: &Value, fallback: &str) -> String {
   value.get("error_description").or_else(|| value.get("Message")).or_else(|| value.get("message")).or_else(|| value.get("error"))
@@ -225,10 +228,26 @@ async fn complete_microsoft_device_sign_in(state: State<'_, MicrosoftAuthState>)
   } else { None };
 
   *state.account.lock().map_err(|_| "Authentication state is unavailable")? = Some(MicrosoftAccount {
-    microsoft_access_token: microsoft_token, xbox_token, xsts_token, minecraft_access_token: minecraft_access_token.clone()
+    gamertag: gamertag.clone(), microsoft_access_token: microsoft_token, xbox_token, xsts_token, minecraft_access_token: minecraft_access_token.clone()
   });
   *state.flow.lock().map_err(|_| "Authentication state is unavailable")? = None;
   Ok(MicrosoftSignInResult { gamertag, minecraft_profile: minecraft_access_token.is_some() })
+}
+
+#[tauri::command]
+fn microsoft_auth_status(state: State<'_, MicrosoftAuthState>) -> Result<MicrosoftAuthStatus, String> {
+  let account = state.account.lock().map_err(|_| "Authentication state is unavailable")?;
+  Ok(match account.as_ref() {
+    Some(account) => MicrosoftAuthStatus { connected: true, gamertag: Some(account.gamertag.clone()) },
+    None => MicrosoftAuthStatus { connected: false, gamertag: None },
+  })
+}
+
+#[tauri::command]
+fn logout_microsoft(state: State<'_, MicrosoftAuthState>) -> Result<(), String> {
+  *state.flow.lock().map_err(|_| "Authentication state is unavailable")? = None;
+  *state.account.lock().map_err(|_| "Authentication state is unavailable")? = None;
+  Ok(())
 }
 
 #[tauri::command]
@@ -241,7 +260,7 @@ fn cancel_microsoft_device_sign_in(state: State<'_, MicrosoftAuthState>) -> Resu
 pub fn run() {
   tauri::Builder::default()
     .manage(MicrosoftAuthState::default())
-    .invoke_handler(tauri::generate_handler![app_info, detect_minecraft_installations, install_resource_pack, start_microsoft_device_flow, complete_microsoft_device_sign_in, cancel_microsoft_device_sign_in])
+    .invoke_handler(tauri::generate_handler![app_info, detect_minecraft_installations, install_resource_pack, start_microsoft_device_flow, complete_microsoft_device_sign_in, cancel_microsoft_device_sign_in, microsoft_auth_status, logout_microsoft])
     .run(tauri::generate_context!())
     .expect("error while running TextureForge");
 }
