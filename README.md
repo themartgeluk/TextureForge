@@ -1,34 +1,92 @@
-# TextureForge
+# TextureForge 0.3.0
 
-A Minecraft-inspired resource-pack studio with a Tauri 2 Windows desktop app.
+A Minecraft resource-pack editor built with Tauri 2, Rust, vanilla HTML/CSS/JavaScript and Vite. The interface uses a restrained Minecraft-inspired dark palette and keeps project data local.
 
-## Current features
-- Multiple independent Java and Bedrock resource-pack projects
-- Live Minecraft release-version discovery and Mojang asset-index texture library
-- Pixel editor with brush, eraser, fill, line, rectangle, eyedropper, undo/redo and transforms
-- Java resource-pack ZIP export and initial Bedrock .mcpack export
-- Project backup and restore
-- Windows desktop detection for Java and Bedrock installation folders
-- Direct resource-pack installation into the detected Java or Bedrock resource-pack directory
-- Native Microsoft device-code sign-in with Xbox authentication and gamertag lookup; tokens are kept in desktop-process memory only
+## Features
 
-## Run the web workspace
+### Projects
+- Separate Java and Bedrock projects with independent texture edits.
+- Search projects by name, edition, version or description.
+- Sort by recently opened, recently updated, name or number of edited textures.
+- Duplicate projects, track recent opens, and import/export portable project backups.
+- IndexedDB storage with the original localStorage project copy retained as a recovery fallback.
+
+### Vanilla texture library
+- Fetches the selected Java release's asset index from Mojang's version manifest.
+- Java 1.21.11 is the default project version (resource-pack format 75).
+- Browses PNG textures by blocks, items, entities, armor/equipment, environment, GUI, particles and miscellaneous categories.
+- Lazy thumbnail loading, incremental result display, in-session per-version asset-index caching and retryable load errors.
+- Missing or unavailable thumbnails have a visible placeholder; the library does not silently substitute a different texture.
+
+### Pixel editor
+- Brush, eraser, flood fill, line, rectangle and eyedropper.
+- Undo/redo, grid, flip, rotate and horizontal/vertical mirrored drawing.
+- Exact colour replacement, transparent-edge outline and checker dither helper.
+- Zoom controls and wheel zoom; hold Space and drag or use the middle mouse button to pan.
+- Recent colour swatches and in-memory copy/paste between textures with matching dimensions.
+- Replace a library texture with a PNG, restore the vanilla source, and generate a pack icon from the selected texture.
+
+### Export and install
+- Java resource-pack ZIP export with `pack.mcmeta`, texture paths and optional `pack.png`.
+- Bedrock `.mcpack` export with manifest and the complete bundled vanilla terrain/item atlas definitions.
+- PNG signature, chunk, CRC32, dimension, path, duplicate and metadata validation before export.
+- Native direct installation is available in the Tauri desktop app when a supported Minecraft directory is detected.
+
+### Desktop account integration
+- Windows Minecraft installation detection.
+- Microsoft device-code authentication through the native Tauri backend; no password is requested by TextureForge.
+- OAuth/Xbox token data is held in native process memory and is not written to localStorage or project backups.
+- The Microsoft sign-in flow has not been verified with a real account in this development pass.
+
+## Run locally
+
+Requires Node.js 22 or later and npm:
+
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-## Run the desktop app
-Install the Tauri 2 prerequisites for Windows, then:
+Build the frontend:
+
+```bash
+npm run build
+```
+
+For the desktop app, install the Tauri 2 Windows prerequisites and run:
+
 ```bash
 npm run tauri dev
 ```
 
-## Microsoft sign-in setup
-TextureForge is configured with a public-client app registration for personal Microsoft accounts and uses Microsoft's device-code flow. The sign-in code is shown in the Minecraft panel; complete sign-in at Microsoft's verification page, then press “I've signed in”. OAuth, Xbox Live, and XSTS requests run in the native Tauri backend to avoid browser CORS restrictions. Tokens are held in memory only and are not written to localStorage or project backups. The Xbox gamertag can be retrieved even if the optional Minecraft Services profile exchange is unavailable. The live sign-in flow still needs a real account test.
+Create a Windows NSIS installer:
 
-## Current limitations
-- Java/Bedrock detection checks common Windows installation locations; custom launcher paths and alternate package IDs may not be detected.
-- Bedrock export is an initial compatibility layer and has not been validated against every Bedrock texture schema.
-- Microsoft sign-in requires a real app client ID and Xbox/Minecraft account setup.
-- Desktop installation has not yet been verified on a real Windows Minecraft installation.
+```bash
+npm run tauri build -- --bundles nsis
+```
+
+The repository's GitHub Actions workflow builds the Windows NSIS installer and uploads it as a 30-day workflow artifact.
+
+## Bedrock atlas source and compatibility
+
+The bundled files `src/bedrock/terrain_texture.json` and `src/bedrock/item_texture.json` are derived from Mojang's public [bedrock-samples](https://github.com/Mojang/bedrock-samples) repository, pinned for this release to source commit `8f675ac1018d3c170a8cc1027421275c7867ad2b`.
+
+Texture-to-atlas resolution uses the bundled atlas keys and paths plus a small set of explicit Java-to-Bedrock naming aliases. When an edited block or item texture has no verified atlas mapping, export stops with an explanatory error instead of inventing an atlas entry. Existing atlas variants are retained; only the matching path is replaced.
+
+Mojang's sample files are third-party source data. Minecraft and Mojang are trademarks of Microsoft Corporation; TextureForge is an independent community project and is not affiliated with or endorsed by Mojang or Microsoft. Review the upstream repository's terms before redistributing modified copies of its sample data.
+
+**Compatibility status:** Atlas definitions are bundled and the export structure is generated from them, but the resulting packs have not been opened in a real Bedrock installation. Full Bedrock runtime compatibility is not claimed.
+
+## Known limitations and verification
+
+- The vanilla library lists PNG assets from the selected Java asset index. Non-PNG assets such as animation metadata, shaders, models, sounds and fonts are not editable through the pixel-texture list.
+- The texture index and thumbnails require an internet connection on first load. Asset indexes are cached in memory for the current app session; the binary textures are not downloaded in bulk.
+- Some Minecraft textures do not have a one-to-one Bedrock atlas equivalent. Those exports are intentionally rejected until a verified mapping is added.
+- Java 1.21.11 uses resource-pack format 75 and splits item textures into a separate items atlas; this application currently exports Java textures in their original resource paths rather than building or validating a full Java atlas model.
+- Minecraft installation detection checks common Windows paths; custom launcher locations and alternate package identifiers may not be detected.
+- Microsoft account authentication, Windows installation/launch, and Java/Bedrock in-game pack loading require personal device/account testing and remain unverified here.
+- GitHub Actions can prove the Windows installer compiles and packages. It cannot prove the installer runs correctly on every Windows PC.
+
+## Release
+
+See [CHANGELOG.md](CHANGELOG.md) for the 0.3.0 development changes.
