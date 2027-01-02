@@ -1,9 +1,21 @@
 # TextureForge 0.4.0
 
-A Minecraft resource-pack editor built with Tauri 2, Rust, vanilla HTML/CSS/JavaScript and Vite. The interface uses a restrained Minecraft-inspired dark palette and keeps project data local.
+A Minecraft resource-pack editor built with Tauri 2, Rust, vanilla HTML/CSS/JavaScript and Vite. The interface uses a flat black Minecraft-inspired palette, bright #55FF55 controls, crisp pixel borders and the bundled Monocraft typeface. Project data is stored locally.
 
 ### Interface typography
 - The application UI uses the bundled [Monocraft](https://github.com/IdreesInc/Monocraft) font, a Minecraft-inspired typeface, with system sans-serif fallbacks for unsupported glyphs. The font is distributed under the SIL Open Font License 1.1; see `src/assets/fonts/OFL.txt` for the required copyright and license notice. Monocraft is an independent fan project and is not affiliated with Mojang or Microsoft.
+
+## Screenshots
+
+Screenshots in this section are intended to show the real application rather than mockups. The repository currently has no captured application screenshots committed, so no illustrative or generated images are presented as product captures.
+
+The 0.4.0 screenshot set should cover:
+- **Home:** empty workspace and populated project library.
+- **Editor:** texture library, framed canvas, drawing toolbar and settings panel.
+- **Dialogs:** Help, Settings and Minecraft connection.
+- **Responsive layout:** narrow phone-width home and editor views.
+
+Capture these from the built desktop application and a real narrow viewport before adding image links here. CI verifies builds and automated checks; it does not produce trustworthy UI screenshots.
 
 ## Features
 
@@ -108,4 +120,4 @@ Mojang's upstream repository states: "By downloading the files in this repositor
 
 ## Release
 
-See [CHANGELOG.md](CHANGELOG.md) for the 0.4.0 release preparation changes.
+See [CHANGELOG.md](CHANGELOG.md) for the 0.4.0 changes. The npm, Tauri and Cargo package metadata are kept on the same version.

@@ -1,18 +1,25 @@
 # Changelog
 
-## 0.4.0 — Release preparation
+## 0.4.0 — Minecraft workspace and release polish
 
 ### Added
-- Added dedicated square mark and horizontal wordmark SVG assets. The header uses the horizontal asset on wider layouts and switches to the square mark on narrow screens; either asset can be replaced independently.
+- Added a square TF application mark used consistently in the app header, browser favicon and native app icon.
+- Added explicit empty, single-project and multi-project home states, including a focused single-project layout.
+- Added grouped Help sections for the main workflow, keyboard shortcuts and export notes.
+- Added grouped Settings sections for project defaults, project data and workspace behaviour.
+- Added a clearer Minecraft integration panel for installed editions, account status and connection details.
+- Added a README screenshots section with a real-capture checklist; no mock screenshots are presented as application captures.
 
 ### Improved
-- Unified the editor, texture workspace, toolbars, project tiles, dialogs and settings surfaces around a flat black and #55FF55 palette with crisp pixel-style borders.
-- Clarified settings hierarchy by separating project-data actions into a distinct section and tightening dialog headings, spacing and action placement.
-- Prepared package, native desktop and app metadata for version 0.4.0.
+- Refined the home, project cards, editor, toolbar, canvas frame, inventory-like texture slots, dialogs and Minecraft panel.
+- Standardised the interface on black surfaces, #55FF55 accents, Monocraft typography and crisp pixel-style borders.
+- Improved dialog, settings and Minecraft panel usability at tablet and narrow phone widths.
+- Kept the npm, lockfile, Tauri and Cargo version metadata aligned at 0.4.0.
 
 ### Verification
-- This entry records release preparation, not a published release. Windows installer and automated checks are pending the 0.4.0 pull request CI.
-
+- Automated regression tests cover project states, editor hierarchy, dialog structure, responsive rules, branding and version consistency.
+- Windows installer build and upload are validated by the 0.4.0 pull request workflow.
+- Microsoft account sign-in, installation on a personal Windows PC and in-game Java/Bedrock pack loading still require real-device verification.
 
 ## 0.3.0 — Round 3 development
 

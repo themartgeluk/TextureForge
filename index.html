@@ -990,6 +990,27 @@ button:disabled{color:#888!important;background:#202020!important;border-color:#
  .mc-account-section .mc-row>div:last-child{width:100%}
  #home[data-project-state="one"] #projects .cardbody{padding:14px}
 }
+
+/* 0.4.0 release sweep: consistent Minecraft-black surfaces and pixel contrast. */
+:root{color-scheme:dark;--bg:#000;--panel:#111;--panel2:#1b1b1b;--line:#555;--line2:#777;--muted:#aaa;--text:#f2f2f2;--green:#55FF55;--green2:#258b25}
+html,body{background:#000;color:#f2f2f2}
+body,button,input,select,textarea{font-family:"Monocraft",ui-sans-serif,system-ui,sans-serif}
+.top,.stagehead,.painttools,.editor .side,.editor .right,.mc-panel,#helpDialog,#settingsDialog,.dialog-section,.settings-data,.mc-section{background:#111!important}
+.top{border-bottom:3px solid #555;box-shadow:none}
+main{background:none!important}
+.card,.empty,.empty-home,.block-tile,.project-toolbar,.project-state-hint{background:#111!important;border:2px solid #555;border-radius:0;box-shadow:none}
+.card:hover,.block-tile:hover{border-color:#55FF55;transform:none;box-shadow:none}
+.cover{border-bottom:2px solid #555;box-shadow:none}
+button{border-radius:0;box-shadow:none;transition:none}
+button:hover{border-color:#55FF55}
+button.primary,.texture-actions #export{background:#55FF55;color:#000;border:2px solid #55FF55;box-shadow:none}
+button.primary:hover,.texture-actions #export:hover{background:#7aff7a;color:#000}
+.editor,.stage,.canvasarea{box-shadow:none}
+.editor .side,.editor .right,.stagehead,.painttools{border-color:#555}
+#helpDialog,#settingsDialog{border:3px solid #666;box-shadow:6px 6px 0 #000}
+#helpDialog h3,#settingsDialog h3,.dialog-head h2,.mc-kicker,.mc-section>h3{color:#55FF55}
+#home .block-tile b,.stagehead b{color:#55FF55}
+@media(max-width:700px){.top{gap:8px}.top-actions{min-width:0;flex-wrap:wrap}.top-start{margin-left:auto}}
 </style>
 <style>
 /* TextureForge 0.4.0: flat black surfaces, sharp pixel edges and a single green accent. */
