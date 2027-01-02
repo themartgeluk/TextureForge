@@ -237,7 +237,7 @@ test("editor helper controls are wired to actions", () => {
     assert.match(html, new RegExp('id="' + id + '"'));
   }
   for (const id of ["replaceColors", "outlinePixels", "ditherPixels"]) {
-    assert.match(html, new RegExp('\\$\\("' + id + '"\\)\\.onclick'));
+    assert.ok(html.includes('$("' + id + '").onclick='), "missing handler for " + id);
   }
 });
 
