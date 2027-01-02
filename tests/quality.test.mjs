@@ -651,3 +651,12 @@ test("asset filter is case-insensitive and searches normalized texture paths", (
   assert.deepEqual([...filter(paths, groups, index, "All textures", "GOLDEN")], [paths[1]]);
   assert.deepEqual([...filter(paths, groups, index, "Blocks", "POLISHED_GRANITE")], [paths[0]]);
 });
+
+test("texture library search announces updated result counts to assistive technology", () => {
+  assert.match(html, /id="search" type="search" aria-label="Search vanilla textures" aria-controls="assetlist" aria-describedby="assetStats"/);
+  assert.match(html, /id="assetStats" role="status" aria-live="polite" aria-atomic="true"/);
+  const start = html.indexOf("function renderAssets()");
+  const end = html.indexOf("function ", start + 10);
+  assert.notEqual(start, -1);
+  assert.match(html.slice(start, end), /\$\("assetStats"\)\.textContent=/);
+});
