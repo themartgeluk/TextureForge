@@ -308,3 +308,38 @@ test("project search supports edition and version as well as project name", () =
   assert.match(html, /projectSearch/);
   assert.match(html, /projectSort/);
 });
+
+
+test("shape geometry normalises drags and distinguishes filled ellipses", () => {
+  const s = sandboxFor(["shapeGeometry", "isShapeTool"]);
+  assert.deepEqual({ ...s.shapeGeometry({x:8,y:6},{x:2,y:1},"rectfill") }, {
+    left:2, top:1, width:7, height:6, cx:5.5, cy:4, rx:3.5, ry:3, filled:true, ellipse:false
+  });
+  const ellipse = s.shapeGeometry({x:1,y:2},{x:4,y:8},"ellipsefill");
+  assert.equal(ellipse.ellipse, true);
+  assert.equal(ellipse.filled, true);
+  assert.equal(s.isShapeTool("ellipse"), true);
+  assert.equal(s.isShapeTool("rectfill"), true);
+  assert.equal(s.isShapeTool("brush"), false);
+});
+
+test("ellipse and filled drawing tools are exposed and wired into shape previews", () => {
+  for (const id of ["ellipse", "ellipsefill", "rectfill"]) assert.match(html, new RegExp('data-tool="' + id + '"'));
+  assert.match(html, /ctx\.ellipse\(g\.cx,g\.cy,g\.rx,g\.ry,0,0,Math\.PI\*2\)/);
+  assert.match(html, /isShapeTool\(paintTool\)/);
+});
+
+test("PNG validation checks legal IHDR fields and rejects trailing chunks", () => {
+  const body = extractFunction("validatePngData");
+  assert.match(body, /validDepth/);
+  assert.match(body, /header\.compression!==0/);
+  assert.match(body, /header\.filter!==0/);
+  assert.match(body, /PNG contains data after IEND/);
+  assert.match(body, /PNG IDAT chunks are not consecutive/);
+});
+
+test("narrow editor layout keeps the tool strip scrollable and canvas visible", () => {
+  assert.match(html, /@media\(max-width:560px\)/);
+  assert.match(html, /\.painttools\{overflow-x:auto/);
+  assert.match(html, /grid-template-rows:minmax\(105px,26vh\) minmax\(0,1fr\)/);
+});
