@@ -11,6 +11,7 @@ on:
       - "vite.config.ts"
       - "src/**"
       - "src-tauri/**"
+      - "scripts/**"
       - ".github/workflows/build-windows.yml"
   pull_request:
     branches: [main]
@@ -63,6 +64,9 @@ jobs:
 
       - name: Benchmark large texture library search
         run: npm run bench
+
+      - name: Profile library search at multiple sizes
+        run: npm run profile
 
       - name: Generate app icons
         run: npm run tauri -- icon src-tauri/icons/icon.svg --output src-tauri/icons
