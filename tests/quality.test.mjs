@@ -343,3 +343,26 @@ test("narrow editor layout keeps the tool strip scrollable and canvas visible", 
   assert.match(html, /\.painttools\{overflow-x:auto/);
   assert.match(html, /grid-template-rows:minmax\(105px,26vh\) minmax\(0,1fr\)/);
 });
+
+
+test("grayscale and invert filters preserve alpha and skip transparent pixels", () => {
+  const s = sandboxFor(["adjustImageColors"]);
+  const image = { data: new Uint8ClampedArray([100, 150, 200, 255, 12, 34, 56, 0]) };
+  assert.equal(s.adjustImageColors(image, "grayscale"), 1);
+  assert.deepEqual([...image.data], [141, 141, 141, 255, 12, 34, 56, 0]);
+  assert.equal(s.adjustImageColors(image, "invert"), 1);
+  assert.deepEqual([...image.data], [114, 114, 114, 255, 12, 34, 56, 0]);
+});
+
+test("export metadata rejects control characters and oversized encoded PNGs", () => {
+  assert.match(extractFunction("validatePackProject"), /printable characters/);
+  assert.match(extractFunction("validatePackProject"), /control characters/);
+  assert.match(extractFunction("validatePngData"), /encoded file-size limit/);
+});
+
+test("pixel filter buttons are wired into the editor", () => {
+  for (const id of ["grayscalePixels", "invertPixels"]) {
+    assert.match(html, new RegExp('id="' + id + '"'));
+    assert.ok(html.includes('$(id).onclick='));
+  }
+});
