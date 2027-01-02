@@ -256,3 +256,36 @@ test("export validation rejects missing texture data and invalid PNG payloads", 
   assert.throws(() => s.validatePngData("data:image/png;base64,not-a-png"), /PNG|invalid|signature/i);
   assert.throws(() => s.validatePackProject({ name: "Bad", description: "Bad fixture", edition: "Java", version: "1.21.11", textures: { "minecraft/textures/block/stone.png": "data:image/png;base64,AAAA" } }), /PNG|invalid|texture/i);
 });
+
+test("colour replacement changes exact opaque RGB matches and preserves alpha", () => {
+  const s = sandboxFor(["replaceImageColor"]);
+  const image = { data: new Uint8ClampedArray([10, 20, 30, 255, 10, 20, 30, 0, 9, 20, 30, 255]) };
+  const count = s.replaceImageColor(image, [10, 20, 30], [200, 150, 100]);
+  assert.equal(count, 1);
+  assert.deepEqual([...image.data], [200, 150, 100, 255, 10, 20, 30, 0, 9, 20, 30, 255]);
+});
+
+test("outline helper only fills transparent pixels adjacent to visible pixels", () => {
+  const s = sandboxFor(["outlineTransparentEdges"]);
+  const image = { width: 3, height: 3, data: new Uint8ClampedArray(36) };
+  image.data.set([30, 40, 50, 255], (1 * 3 + 1) * 4);
+  const count = s.outlineTransparentEdges(image, [255, 0, 0]);
+  assert.equal(count, 4);
+  assert.deepEqual([...image.data.slice(0, 4)], [0, 0, 0, 0]);
+  assert.deepEqual([...image.data.slice((1 * 3) * 4, (1 * 3) * 4 + 4)], [255, 0, 0, 255]);
+  assert.deepEqual([...image.data.slice((1 * 3 + 1) * 4, (1 * 3 + 1) * 4 + 4)], [30, 40, 50, 255]);
+});
+
+test("dither helper shades alternating visible pixels and leaves transparent pixels untouched", () => {
+  const s = sandboxFor(["ditherShade"]);
+  const image = { width: 2, height: 2, data: new Uint8ClampedArray([
+    100, 100, 100, 255, 100, 100, 100, 0,
+    100, 100, 100, 255, 100, 100, 100, 255
+  ]) };
+  const count = s.ditherShade(image, [0, 0, 0]);
+  assert.equal(count, 2);
+  assert.deepEqual([...image.data.slice(0, 4)], [50, 50, 50, 255]);
+  assert.deepEqual([...image.data.slice(4, 8)], [100, 100, 100, 0]);
+  assert.deepEqual([...image.data.slice(8, 12)], [100, 100, 100, 255]);
+  assert.deepEqual([...image.data.slice(12, 16)], [50, 50, 50, 255]);
+});
