@@ -1,0 +1,5 @@
+TextureForge bundled preview textures
+
+These four SVG pixel-art illustrations were created specifically for TextureForge and are not copied from Minecraft or Mojang assets. They are original generic block-inspired sample artwork.
+
+To the extent possible under law, the author dedicates these files to the public domain under CC0 1.0 Universal: https://creativecommons.org/publicdomain/zero/1.0/ . They may be copied, modified, redistributed and used commercially without attribution. No Mojang or Microsoft endorsement is implied.
