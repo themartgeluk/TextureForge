@@ -846,6 +846,94 @@ button:disabled{color:#888!important;background:#202020!important;border-color:#
  #home .block-tile b{font-size:6px}
 }
 @media(max-width:390px){#home .block-showcase{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Editor workspace polish: clear tool tiers, framed pixel canvas, inventory library slots. */
+.editor{grid-template-columns:clamp(232px,18vw,276px) minmax(0,1fr) clamp(232px,17vw,270px);background:#000}
+.editor>.side.left,.editor>.side.right{background:#151515;padding:14px 12px;min-width:0}
+.editor>.side.left{border-right:3px solid #555;box-shadow:inset -2px 0 #090909}
+.editor>.side.right{border-left:3px solid #555;box-shadow:inset 2px 0 #090909}
+.editor .side h3{display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.45;color:#55FF55;letter-spacing:0;margin:3px 4px 12px;padding:0 0 11px;border-bottom:2px solid #555}
+.editor .side h3:before{content:"";width:8px;height:8px;flex:none;background:#55FF55;box-shadow:3px 3px #176b17}
+.editor .side .label,.editor .right .label{display:block!important;color:#55FF55;font-size:9px;letter-spacing:1px;font-weight:900;margin:13px 3px 7px}
+.editor .side.left>button:first-child{margin:0 0 14px}
+.editor .side.left .search{margin:0 0 10px;min-height:36px}
+.editor .side.left #categories{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.editor .side.left .cat{min-width:0;justify-content:space-between;gap:4px;padding:7px 6px;font-size:9px;line-height:1.25}
+.editor .side.left .cat span:last-child{font-size:8px}
+.editor .side.left .assetlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;align-content:start;max-height:none;overflow:auto;margin-top:12px;padding-top:10px;border-top:2px solid #444}
+.editor .side.left .asset{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:5px;min-width:0;min-height:0;margin:0;padding:6px;background:#222;border:2px solid;border-color:#666 #101010 #101010 #666}
+.editor .side.left .asset:hover{background:#303030;border-color:#999 #080808 #080808 #999}
+.editor .side.left .asset.active{background:#183218;border-color:#55FF55 #174817 #174817 #55FF55;color:#8cff8c}
+.editor .side.left .asset .thumb{width:100%;height:auto;aspect-ratio:1;object-fit:contain;padding:7px;background-color:#292929!important;border:2px solid;border-color:#555 #080808 #080808 #555}
+.editor .side.left .asset b{font-size:9px;line-height:1.35;overflow-wrap:anywhere}
+.editor .side.left .asset .meta{font-size:8px;line-height:1.3}
+.editor .stage{background:#101010}
+.editor .stagehead{display:grid;grid-template-columns:minmax(150px,.8fr) minmax(0,1.5fr);align-items:center;gap:14px;padding:11px 14px;background:#1a1a1a;border-bottom:3px solid #555}
+.editor .stagehead>div:first-child{min-width:0}
+.editor .stagehead b{display:block;font-size:13px;color:#55FF55;overflow-wrap:anywhere}
+.editor .stagehead .meta{font-size:9px;color:#bbb}
+.editor .texture-actions{display:flex;justify-content:flex-end;align-items:center;gap:5px;flex-wrap:wrap}
+.editor .texture-actions button{min-height:32px;font-size:9px;padding:5px 7px}
+.editor .texture-actions #save{border-color:#55FF55}
+.editor .texture-actions #export{min-width:100px}
+.editor .canvasarea{position:relative;isolation:isolate;min-height:260px;padding:28px;background-color:#111!important;background-image:repeating-linear-gradient(0deg,#111 0 31px,#181818 31px 32px),repeating-linear-gradient(90deg,transparent 0 31px,#181818 31px 32px)!important}
+.editor .canvasarea:before{content:"";position:absolute;inset:14px;border:2px dashed #3f3f3f;pointer-events:none;z-index:-1}
+.editor .preview{width:min(66%,500px);max-width:calc(100% - 48px);max-height:calc(100% - 48px);padding:clamp(16px,2.4vw,30px);background-color:#292929!important;background-image:repeating-conic-gradient(#333 0 25%,#292929 0 50%)!important;background-size:20px 20px!important;border:4px solid;border-color:#888 #090909 #090909 #888;outline:5px solid #202020;outline-offset:4px;box-shadow:0 0 0 1px #777}
+.editor .preview:after{content:"";position:absolute;inset:7px;border:1px solid #555;pointer-events:none}
+.editor .preview img,#paintCanvas{filter:none;image-rendering:pixelated}
+.editor .painttools{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(140px,.75fr) minmax(0,1.2fr);gap:8px;padding:9px;background:#181818;border-top:3px solid #555;align-content:start;max-height:31vh;overflow:auto}
+.editor .painttools .tool-group{display:flex;align-content:flex-start;align-items:center;flex-wrap:wrap;gap:5px;min-width:0;padding:7px;background:#222;border:2px solid;border-color:#555 #0a0a0a #0a0a0a #555}
+.editor .painttools .tool-group-title{display:block;flex:0 0 100%;width:100%;padding:0 0 5px;margin:0 0 2px;border-bottom:1px solid #555;color:#55FF55;font-size:8px;letter-spacing:1px;font-weight:900}
+.editor .painttools .tool-group button{min-height:29px;font-size:9px;padding:5px 7px}
+.editor .painttools .tool-group button.active{background:#194019;color:#8cff8c;border-color:#55FF55 #164216 #164216 #55FF55}
+.editor .painttools .tool-group input[type=color]{width:32px;height:30px}
+.editor .painttools .tool-group input[type=range]{width:76px}
+.editor .painttools .tool-group label{display:flex;align-items:center;gap:5px;font-size:9px!important;color:#ddd}
+.editor .painttools .toolbar-status{grid-column:1/-1;display:flex;align-items:center;min-height:20px;padding:2px 5px;color:#aaa}
+.editor>.side.right h3{margin-bottom:14px}
+.editor>.side.right label{display:block;width:100%;margin:0;padding:10px 8px;background:#202020;border:2px solid;border-color:#555 #0c0c0c #0c0c0c #555;color:#ddd;font-size:9px;font-weight:700;letter-spacing:.2px}
+.editor>.side.right label+label{margin-top:7px}
+.editor>.side.right label input,.editor>.side.right label select{width:100%;min-height:35px;margin-top:7px;padding:7px 8px;background:#090909;color:#fff;border:2px solid;border-color:#111 #666 #666 #111;font-size:10px}
+.editor>.side.right p{margin-top:13px;padding:10px;background:#202020;border:2px solid;border-color:#555 #0c0c0c #0c0c0c #555;border-left:3px solid #55FF55;color:#bbb;font-size:9px;line-height:1.6}
+@media(max-width:1100px){
+ .editor{grid-template-columns:210px minmax(0,1fr) 215px}
+ .editor .stagehead{grid-template-columns:1fr;gap:7px}
+ .editor .texture-actions{justify-content:flex-start}
+ .editor .painttools{grid-template-columns:1fr 1fr}
+ .editor .painttools .toolbar-status{grid-column:1/-1}
+ .editor .side.left .assetlist{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .editor{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(170px,25vh) minmax(220px,1fr) minmax(150px,22vh)}
+ .editor>.side.left{padding:7px 10px}
+ .editor .side.left #categories{display:flex;overflow-x:auto;overflow-y:hidden;flex:none}
+ .editor .side.left .cat{flex:0 0 auto;width:auto;min-height:27px}
+ .editor .side.left .assetlist{display:flex;flex:1 1 auto;min-height:0;overflow-x:auto;overflow-y:hidden;gap:6px;margin-top:6px;padding-top:6px}
+ .editor .side.left .asset{flex:0 0 112px;width:112px;display:flex;flex-direction:column}
+ .editor .side.left .asset .thumb{width:100%;height:auto;aspect-ratio:1}
+ .editor .stagehead{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:7px 9px}
+ .editor .texture-actions{flex-wrap:nowrap;overflow-x:auto;max-height:42px}
+ .editor .texture-actions button{flex:0 0 auto}
+ .editor .canvasarea{padding:14px;min-height:0}
+ .editor .canvasarea:before{inset:7px}
+ .editor .preview{width:min(68%,350px);max-width:calc(100% - 28px);max-height:calc(100% - 28px);padding:10px}
+ .editor .painttools{grid-template-columns:1fr 1fr;max-height:28vh;gap:5px;padding:6px}
+ .editor .painttools .tool-group{padding:5px}
+ .editor .painttools .tool-group button{font-size:8px;min-height:26px;padding:4px 5px}
+ .editor>.side.right{padding:8px 10px;overflow:auto}
+ .editor>.side.right label{display:inline-flex;vertical-align:top;flex-direction:column;width:calc(50% - 5px);margin:3px 4px 3px 0;padding:6px}
+ .editor>.side.right label+label{margin-top:3px}
+ .editor>.side.right p{margin:6px 0;padding:6px}
+}
+@media(max-width:420px){
+ .editor{grid-template-rows:minmax(158px,24vh) minmax(205px,1fr) minmax(140px,22vh)}
+ .editor .side.left .asset{flex-basis:96px;width:96px}
+ .editor .painttools{grid-template-columns:1fr}
+ .editor .painttools .toolbar-status{grid-column:auto}
+ .editor .painttools .tool-group{display:flex}
+ .editor .preview{width:78%}
+}
+
 </style>
 <style>
 /* TextureForge 0.4.0: flat black surfaces, sharp pixel edges and a single green accent. */
