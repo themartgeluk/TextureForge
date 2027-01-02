@@ -14,6 +14,8 @@ on:
       - "scripts/**"
       - "tests/**"
       - "README.md"
+      - "CHANGELOG.md"
+      - "docs/releases/**"
       - ".github/workflows/build-windows.yml"
   pull_request:
     branches: [main]
@@ -26,6 +28,8 @@ on:
       - "src-tauri/**"
       - "tests/**"
       - "README.md"
+      - "CHANGELOG.md"
+      - "docs/releases/**"
       - ".github/workflows/build-windows.yml"
 
 permissions:
@@ -55,7 +59,7 @@ jobs:
       - name: Check frontend JavaScript syntax
         shell: bash
         run: |
-          node -e "const fs=require('node:fs');const h=fs.readFileSync('index.html','utf8');const marker='<script type=\"module\">';const a=h.indexOf(marker);const b=h.indexOf('</script>',a);if(a<0||b<0)process.exit(1);process.stdout.write(h.slice(a+marker.length,b))" | node --check --input-type=module
+          node -e "const fs=require('node:fs');const h=fs.readFileSync('index.html','utf8');const marker='<script type=\\"module\\">';const a=h.indexOf(marker);const b=h.indexOf('</script>',a);if(a<0||b<0)process.exit(1);process.stdout.write(h.slice(a+marker.length,b))" | node --check --input-type=module
 
       - name: Install frontend dependencies
         run: npm ci --no-audit --no-fund
@@ -81,7 +85,7 @@ jobs:
       - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
-          name: TextureForge-Windows-Installer
+          name: TextureForge-0.4.0-Windows-Installer
           path: src-tauri/target/release/bundle/nsis/*.exe
           if-no-files-found: error
           retention-days: 30
