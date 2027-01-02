@@ -43,7 +43,7 @@ function extractFunction(name) {
 }
 
 function sandboxFor(functionNames, extras = {}) {
-  const sandbox = { atob, Uint8Array, Uint32Array, Set, Error, console, ...extras };
+  const sandbox = { atob, Uint8Array, Uint32Array, Set, Error, console, structuredClone, ...extras };
   vm.createContext(sandbox);
   vm.runInContext(functionNames.map(extractFunction).join("\n"), sandbox);
   return sandbox;
@@ -97,4 +97,130 @@ test("pack validator rejects empty projects, unsafe paths and unsupported versio
   assert.throws(() => s.validatePackProject(null), /Project data is missing/);
   assert.throws(() => s.validatePackProject({ edition: "Java", name: "Test", description: "", textures: {} }), /at least one/);
   assert.throws(() => s.validatePackProject({ edition: "Java", name: "Test", description: "", version: "1.21.11", textures: { "../stone.png": "bad" } }), /Invalid texture path/);
+});
+
+test("Java exports write version-specific pack.mcmeta metadata", async () => {
+  class FakeZip {
+    constructor() { this.files = {}; }
+    file(path, data, options) { this.files[path] = { data, options }; return this; }
+    async generateAsync() { return this.files; }
+  }
+  const s = sandboxFor(["pngCrc32", "validatePngData", "validatePackProject", "makePackBlob"], {
+    JSZip: FakeZip,
+    packFormats: { "1.21.11": 75, "1.21.9": 69 },
+    bedrockTextureInfo: () => ({ path: "textures/blocks/stone", atlas: "terrain", key: "stone" })
+  });
+  const png = makePngDataUrl();
+  for (const [version, expected] of [["1.21.11", 75], ["1.21.9", 69]]) {
+    const files = await s.makePackBlob({ edition: "Java", name: "Test", description: "Test pack", version, textures: { "minecraft/textures/block/stone.png": png } });
+    const metadata = JSON.parse(files["pack.mcmeta"].data);
+    assert.equal(metadata.pack.pack_format, expected);
+    assert.deepEqual(metadata.pack.min_format, [expected, 0]);
+    assert.deepEqual(metadata.pack.max_format, [expected, 0]);
+    assert.ok(files["assets/minecraft/textures/block/stone.png"]);
+  }
+});
+
+test("Bedrock export writes a valid resource-pack manifest and atlas files", async () => {
+  class FakeZip {
+    constructor() { this.files = {}; }
+    file(path, data, options) { this.files[path] = { data, options }; return this; }
+    async generateAsync() { return this.files; }
+  }
+  let id = 0;
+  const s = sandboxFor(["buildBedrockPack"], {
+    JSZip: FakeZip,
+    terrainAtlasSource: { resource_pack_name: "Vanilla", texture_name: "atlas.terrain", texture_data: { stone: { textures: "textures/blocks/stone" } } },
+    itemAtlasSource: { resource_pack_name: "Vanilla", texture_name: "atlas.items", texture_data: {} },
+    bedrockTextureInfo: () => ({ path: "textures/blocks/stone", atlas: "terrain", key: "stone" }),
+    bedrockKey: () => "stone",
+    uuid: () => "00000000-0000-4000-8000-" + String(++id).padStart(12, "0")
+  });
+  const files = await s.buildBedrockPack({ name: "Test Bedrock", description: "Test pack" }, [["minecraft/textures/block/stone.png", makePngDataUrl()]], null);
+  const manifest = JSON.parse(files["manifest.json"].data);
+  assert.equal(manifest.format_version, 2);
+  assert.equal(manifest.header.name, "Test Bedrock");
+  assert.equal(manifest.modules[0].type, "resources");
+  assert.equal(manifest.header.uuid === manifest.modules[0].uuid, false);
+  assert.ok(files["textures/terrain_texture.json"]);
+  assert.ok(files["textures/item_texture.json"]);
+  assert.ok(files["textures/blocks/stone.png"]);
+});
+
+test("editor rotate transform swaps canvas dimensions and saves", () => {
+  const calls = [];
+  const original = {
+    width: 2, height: 3,
+    getContext: () => ({ drawImage: (...args) => calls.push(["original", ...args]) })
+  };
+  const temp = {
+    width: 0, height: 0,
+    getContext: () => ({ translate: (...args) => calls.push(["translate", ...args]), rotate: (...args) => calls.push(["rotate", ...args]), drawImage: (...args) => calls.push(["temp", ...args]) })
+  };
+  const s = sandboxFor(["transformCanvas"], {
+    canvas: () => original,
+    document: { createElement: () => temp },
+    selected: "minecraft/textures/block/stone.png",
+    snapshot: () => calls.push(["snapshot"]),
+    storeCanvas: () => calls.push(["save"]),
+    $: () => ({ textContent: "" })
+  });
+  s.transformCanvas("rotate");
+  assert.equal(original.width, 3);
+  assert.equal(original.height, 2);
+  assert.ok(calls.some(x => x[0] === "save"));
+});
+
+test("texture categories cover common vanilla library paths", () => {
+  const s = sandboxFor(["groupOf"]);
+  const cases = [
+    ["minecraft/textures/block/stone.png", "Blocks"],
+    ["minecraft/textures/item/iron_ingot.png", "Items"],
+    ["minecraft/textures/entity/zombie/zombie.png", "Entities"],
+    ["minecraft/textures/environment/rain.png", "Environment"],
+    ["minecraft/textures/gui/widgets.png", "GUI"],
+    ["minecraft/textures/particle/flame.png", "Particles"],
+    ["minecraft/textures/misc/enchanted_item_glint.png", "Miscellaneous"]
+  ];
+  for (const [path, expected] of cases) assert.equal(s.groupOf(path), expected, path);
+});
+
+test("project defaults and onboarding controls have matching dialog markup", () => {
+  for (const id of ["helpDialog", "settingsDialog", "helpOpen", "settingsOpen", "defaultEdition", "defaultVersion", "exportNaming", "dismissWelcome"]) {
+    assert.match(html, new RegExp('id="' + id + '"'), "missing UI element " + id);
+  }
+  assert.match(html, /textureforge\.preferences\.v1/);
+  assert.match(html, /textureforge\.welcomeDismissed/);
+  assert.match(html, /prefers-reduced-motion/);
+});
+
+test("editor flip transform preserves dimensions and saves", () => {
+  const calls = [];
+  const original = {
+    width: 4, height: 2,
+    getContext: () => ({ drawImage: (...args) => calls.push(["original", ...args]) })
+  };
+  const temp = {
+    width: 0, height: 0,
+    getContext: () => ({ translate: (...args) => calls.push(["translate", ...args]), scale: (...args) => calls.push(["scale", ...args]), drawImage: (...args) => calls.push(["temp", ...args]) })
+  };
+  const s = sandboxFor(["transformCanvas"], {
+    canvas: () => original,
+    document: { createElement: () => temp },
+    selected: "minecraft/textures/block/stone.png",
+    snapshot: () => calls.push(["snapshot"]),
+    storeCanvas: () => calls.push(["save"]),
+    $: () => ({ textContent: "" })
+  });
+  s.transformCanvas("flipH");
+  assert.equal(original.width, 4);
+  assert.equal(original.height, 2);
+  assert.ok(calls.some(x => x[0] === "scale" && x[1] === -1));
+  assert.ok(calls.some(x => x[0] === "save"));
+});
+
+test("library grouping cache is populated before first render", () => {
+  assert.match(html, /assetGroups\[path\]=groupOf\(path\)/);
+  assert.match(html, /assetGroupCounts\[group\]=\(assetGroupCounts\[group\]\|\|0\)\+1/);
+  assert.match(html, /\(assetGroups\[a\]\|\|groupOf\(a\)\)===category/);
 });
