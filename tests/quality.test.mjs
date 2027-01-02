@@ -383,7 +383,7 @@ test("batch export validates each project and writes uniquely named pack files",
 });
 test("local recovery restore is available and does not silently replace current projects", () => {
   assert.match(html, /id="restoreRecovery"/);
-  assert.match(html, /Restore \+recovered\.length/);
+  assert.match(html, /Restore \"\+recovered\.length/);
   assert.match(html, /Current projects will be replaced/);
   assert.match(html, /else if\(projects\.length\)\{await writeDatabase/);
 });
