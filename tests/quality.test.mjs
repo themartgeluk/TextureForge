@@ -366,3 +366,25 @@ test("export destination validation rejects unsafe Bedrock atlas paths", () => {
     textures: { "minecraft/textures/block/stone.png": makePngDataUrl() }
   }), /Unsafe export destination/);
 });
+
+test("editor shortcut reference documents all supported tool and history bindings", () => {
+  assert.match(html, /Shift\+R filled rectangle/);
+  assert.match(html, /Shift\+O filled ellipse/);
+  assert.match(html, /Ctrl\/Cmd\+Shift\+Z or Ctrl\/Cmd\+Y redo/);
+  assert.match(html, /Hold Space and drag to pan/);
+});
+test("filled shapes are reachable from keyboard shortcuts", () => {
+  const script = html.slice(html.indexOf('<script type="module">') + 22, html.lastIndexOf("</script>"));
+  assert.match(script, /"shift\+r":"rectFill"/);
+  assert.match(script, /"shift\+o":"ellipseFill"/);
+  assert.match(script, /let toolKey=e\.shiftKey\?"shift\+"\+k:k/);
+});
+test("active drawing tool exposes its selected state to assistive technology", () => {
+  const start = html.indexOf("function setTool(");
+  const end = html.indexOf("function showSelected(", start);
+  assert.notEqual(start, -1);
+  assert.match(html.slice(start, end), /setAttribute\("aria-pressed",String\(active\)\)/);
+});
+test("recent colour swatches have descriptive accessible names", () => {
+  assert.match(html, /aria-label="Set brush colour to /);
+});
