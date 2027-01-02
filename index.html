@@ -40,7 +40,7 @@ function normalizeProjectCollection(value){
   for(const [path,data] of Object.entries(textures))if(typeof path==="string"&&typeof data==="string"&&path.length<=512&&data.startsWith("data:image/png;base64,"))cleanTextures[path]=data;
   const id=typeof raw.id==="string"&&raw.id.trim()?raw.id.trim():"legacy-project-"+out.length;
   if(seen.has(id))continue;seen.add(id);
-  out.push({id,name:typeof raw.name==="string"&&raw.name.trim()?raw.name.trim().slice(0,128):"Untitled Pack",edition:raw.edition==="Bedrock"?"Bedrock":"Java",version:typeof raw.version==="string"&&raw.version.trim()?raw.version:"1.21.11",description:typeof raw.description==="string"?raw.description.slice(0,512):"Created with TextureForge",textures,created:Number.isFinite(raw.created)?raw.created:Date.now(),...(Number.isFinite(raw.updated)?{updated:raw.updated}:{}),...(Number.isFinite(raw.lastOpened)?{lastOpened:raw.lastOpened}:{})});
+  out.push({id,name:typeof raw.name==="string"&&raw.name.trim()?raw.name.trim().slice(0,128):"Untitled Pack",edition:raw.edition==="Bedrock"?"Bedrock":"Java",version:typeof raw.version==="string"&&raw.version.trim()?raw.version:"1.21.11",description:typeof raw.description==="string"?raw.description.slice(0,512):"Created with TextureForge",textures:cleanTextures,created:Number.isFinite(raw.created)?raw.created:Date.now(),...(Number.isFinite(raw.updated)?{updated:raw.updated}:{}),...(Number.isFinite(raw.lastOpened)?{lastOpened:raw.lastOpened}:{})});
  }
  return out;
 }
