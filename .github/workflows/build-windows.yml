@@ -11,7 +11,9 @@ on:
       - "vite.config.ts"
       - "src/**"
       - "src-tauri/**"
-      - "scripts/**"\n      - "tests/**"\n      - "README.md"
+      - "scripts/**"
+      - "tests/**"
+      - "README.md"
       - ".github/workflows/build-windows.yml"
   pull_request:
     branches: [main]
@@ -22,6 +24,8 @@ on:
       - "vite.config.ts"
       - "src/**"
       - "src-tauri/**"
+      - "tests/**"
+      - "README.md"
       - ".github/workflows/build-windows.yml"
 
 permissions:
