@@ -405,7 +405,7 @@ test("drawing tool selected state is initialized for the default brush", () => {
 });
 
 test("every drawing tool exposes its current pressed state", () => {
-  const toolbar = html.slice(html.indexOf('<div class="painttools">'), html.indexOf("</div></section>", html.indexOf('<div class="painttools">')));
+  const toolbar = html.slice(html.indexOf('<div class="painttools" role="toolbar" aria-label="Texture editing tools">'), html.indexOf("</div></section>", html.indexOf('<div class="painttools" role="toolbar" aria-label="Texture editing tools">')));
   assert.equal((toolbar.match(/data-tool=/g) || []).length, 10);
   assert.equal((toolbar.match(/data-tool="[^"]+"[^>]*aria-pressed=/g) || []).length, 10);
   const brush = toolbar.match(/<button data-tool="brush"[^>]*>/)?.[0] || "";
