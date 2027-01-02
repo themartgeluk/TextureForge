@@ -366,3 +366,30 @@ test("export destination validation rejects unsafe Bedrock atlas paths", () => {
     textures: { "minecraft/textures/block/stone.png": makePngDataUrl() }
   }), /Unsafe export destination/);
 });
+
+test("selection tool supports marquee, bounded movement, delete and escape", () => {
+  assert.match(html, /data-tool="select"/);
+  assert.match(html, /paintTool==="select"/);
+  assert.match(html, /selectionPixels/);
+  assert.match(html, /Math\.max\(0,Math\.min\(canvas\(\)\.width-selectionPixels\.width/);
+  assert.match(html, /k==="escape"&&selectionRect/);
+  assert.match(html, /k==="delete"&&selectionRect/);
+});
+test("batch export validates each project and writes uniquely named pack files", () => {
+  assert.match(html, /id="exportAll"/);
+  assert.match(html, /validatePackProject\(p\)/);
+  assert.match(html, /TextureForge-all-projects\.zip/);
+  assert.match(html, /used\.has\(key\)/);
+});
+test("local recovery restore is available and does not silently replace current projects", () => {
+  assert.match(html, /id="restoreRecovery"/);
+  assert.match(html, /Restore \+recovered\.length/);
+  assert.match(html, /Current projects will be replaced/);
+  assert.match(html, /else if\(projects\.length\)\{await writeDatabase/);
+});
+test("pack metadata rejects control characters in names and descriptions", () => {
+  const s = sandboxFor(["validatePackProject"]);
+  const base = { edition: "Java", name: "Pack", description: "", version: "1.21.11", textures: { "minecraft/textures/block/stone.png": makePngDataUrl() } };
+  assert.throws(() => s.validatePackProject({ ...base, name: "Bad\\u0000Name" }), /control characters/);
+  assert.throws(() => s.validatePackProject({ ...base, description: "Bad\\u0001Description" }), /control characters/);
+});
