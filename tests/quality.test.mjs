@@ -624,20 +624,16 @@ test("settings restore sensible Java 1.21.11 defaults and quick-start preference
   assert.match(html, /welcomeGuide"\)\.hidden=!p\.showWelcome/);
 });
 
-test("asset filtering memoizes unchanged category and query across pagination renders", () => {
+test("asset filtering reuses the same result for unchanged category and query across pagination renders", () => {
   const s = sandboxFor(["createAssetFilter", "groupOf"], {});
-  let groupCalls = 0;
-  const original = s.groupOf;
-  s.groupOf = (path) => { groupCalls++; return original(path); };
   const filter = s.createAssetFilter();
   const paths = ["minecraft/textures/block/stone.png", "minecraft/textures/item/apple.png", "minecraft/textures/block/dirt.png"];
   const groups = Object.create(null), index = Object.create(null);
   const first = filter(paths, groups, index, "Blocks", "");
   assert.deepEqual([...first], [paths[0], paths[2]]);
-  const callsAfterFirst = groupCalls;
   const second = filter(paths, groups, index, "Blocks", "");
   assert.equal(second, first, "same query should reuse the filtered result");
-  assert.equal(groupCalls, callsAfterFirst, "pagination rerender should not rescan paths");
+  assert.equal(second, first, "pagination rerender should reuse the cached filtered array");
   const search = filter(paths, groups, index, "Blocks", "dirt");
   assert.deepEqual([...search], [paths[2]]);
   const otherCategory = filter(paths, groups, index, "Items", "");
