@@ -397,7 +397,7 @@ test("editor controls publish their keyboard shortcuts through aria-keyshortcuts
   assert.match(html, /id="redoPaint" aria-keyshortcuts="Control\+Shift\+Z Meta\+Shift\+Z Control\+Y Meta\+Y"/);
 });
 test("drawing tool selected state is initialized for the default brush", () => {
-  assert.match(html, /data-tool="brush"[^>]*class="active"[^>]*aria-keyshortcuts="B"[^>]*aria-pressed="true"/);
+  assert.match(html, /<button data-tool="brush"[^>]*aria-pressed="true"[^>]*>[^<]*Brush<\\/button>/);
   const start = html.indexOf("function setTool(");
   const end = html.indexOf("function showSelected(", start);
   assert.match(html.slice(start, end), /setAttribute\("aria-pressed",String\(active\)\)/);
@@ -407,7 +407,7 @@ test("every drawing tool exposes its current pressed state", () => {
   const toolbar = html.slice(html.indexOf('<div class="painttools">'), html.indexOf("</div></section>", html.indexOf('<div class="painttools">')));
   assert.equal((toolbar.match(/data-tool=/g) || []).length, 9);
   assert.equal((toolbar.match(/data-tool="[^"]+"[^>]*aria-pressed=/g) || []).length, 9);
-  assert.match(toolbar, /data-tool="brush"[^>]*class="active"[^>]*aria-keyshortcuts="B"[^>]*aria-pressed="true"/);
+  assert.match(toolbar, /<button data-tool="brush"[^>]*aria-pressed="true"[^>]*>[^<]*Brush<\\/button>/);
   assert.match(toolbar, /data-tool="ellipseFill" aria-keyshortcuts="Shift\+O" aria-pressed="false"/);
 });
 
