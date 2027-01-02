@@ -9,11 +9,13 @@
 - Added grouped Settings sections for project defaults, project data and workspace behaviour.
 - Added a clearer Minecraft integration panel for installed editions, account status and connection details.
 - Added a README screenshots section with a real-capture checklist; no mock screenshots are presented as application captures.
+- Added Windows installation instructions and a dedicated 0.4.0 GitHub Release notes draft.
 
 ### Improved
 - Refined the home, project cards, editor, toolbar, canvas frame, inventory-like texture slots, dialogs and Minecraft panel.
 - Standardised the interface on black surfaces, #55FF55 accents, Monocraft typography and crisp pixel-style borders.
 - Improved dialog, settings and Minecraft panel usability at tablet and narrow phone widths.
+- Standardised the CI installer artifact name as `TextureForge-0.4.0-Windows-Installer`.
 - Kept the npm, lockfile, Tauri and Cargo version metadata aligned at 0.4.0.
 
 ### Verification
