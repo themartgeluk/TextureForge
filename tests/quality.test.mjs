@@ -406,8 +406,8 @@ test("drawing tool selected state is initialized for the default brush", () => {
 
 test("every drawing tool exposes its current pressed state", () => {
   const toolbar = html.slice(html.indexOf('<div class="painttools">'), html.indexOf("</div></section>", html.indexOf('<div class="painttools">')));
-  assert.equal((toolbar.match(/data-tool=/g) || []).length, 9);
-  assert.equal((toolbar.match(/data-tool="[^"]+"[^>]*aria-pressed=/g) || []).length, 9);
+  assert.equal((toolbar.match(/data-tool=/g) || []).length, 10);
+  assert.equal((toolbar.match(/data-tool="[^"]+"[^>]*aria-pressed=/g) || []).length, 10);
   const brush = toolbar.match(/<button data-tool="brush"[^>]*>/)?.[0] || "";
   assert.match(brush, /aria-pressed="true"/);
   assert.match(toolbar, /data-tool="ellipseFill" aria-keyshortcuts="Shift\+O" aria-pressed="false"/);
@@ -427,4 +427,53 @@ test("pixel filter buttons are visible and wired to their image transform", () =
     assert.ok(html.includes('$(id).onclick='));
   }
   assert.match(html, /adjustImageColors\(im,mode\)/);
+});
+
+test("selection tool supports marquee, bounded movement, delete and escape", () => {
+  assert.match(html, /data-tool="select"/);
+  assert.match(html, /paintTool==="select"/);
+  assert.match(html, /selectionPixels/);
+  assert.match(html, /Math\.max\(0,Math\.min\(canvas\(\)\.width-selectionPixels\.width/);
+  assert.match(html, /k==="escape"&&selectionRect/);
+  assert.match(html, /k==="delete"&&selectionRect/);
+});
+test("batch export validates each project and writes uniquely named pack files", () => {
+  assert.match(html, /id="exportAll"/);
+  assert.match(html, /validatePackProject\(p\)/);
+  assert.match(html, /TextureForge-all-projects\.zip/);
+  assert.match(html, /used\.has\(key\)/);
+});
+test("local recovery restore is available and does not silently replace current projects", () => {
+  assert.match(html, /id="restoreRecovery"/);
+  assert.match(html, /Restore \"\+recovered\.length/);
+  assert.match(html, /Current projects will be replaced/);
+  assert.match(html, /else if\(projects\.length\)\{await writeDatabase/);
+});
+test("pack metadata rejects control characters in names and descriptions", () => {
+  const s = sandboxFor(["validatePackProject"]);
+  const base = { edition: "Java", name: "Pack", description: "", version: "1.21.11", textures: { "minecraft/textures/block/stone.png": makePngDataUrl() } };
+  assert.throws(() => s.validatePackProject({ ...base, name: "Bad" + String.fromCharCode(0) + "Name" }), /control characters/);
+  assert.throws(() => s.validatePackProject({ ...base, description: "Bad" + String.fromCharCode(1) + "Description" }), /control characters/);
+});
+test("selection pointer cancellation restores its original marquee bounds", () => {
+  assert.match(html, /if\(selectionMoving&&selectionMoveOrigin&&selectionRect\)selectionRect=\{x:selectionMoveOrigin\.x,y:selectionMoveOrigin\.y/);
+  assert.match(html, /selectionMoveOrigin=null;drawSelection\(\)/);
+  assert.match(html, /if\(paintDown&&paintTool!=="select"\)/);
+});
+test("desktop window minimum size permits the compact responsive editor layout", () => {
+  const config = readFileSync(new URL("../src-tauri/tauri.conf.json", import.meta.url), "utf8");
+  assert.match(config, /"minWidth": 640/);
+  assert.match(config, /"minHeight": 520/);
+});
+
+test("batch export skips empty projects and stays enabled after project changes", () => {
+  assert.match(html, /projects\.filter\(p=>p&&p\.textures&&Object\.keys\(p\.textures\)\.length\)/);
+  assert.match(html, /toast\("Exported "\+exportable\.length/);
+  assert.match(html, /function render\(\)\{\$\("exportAll"\)\.disabled=!projects\.length/);
+});
+
+test("undo and redo clear stale selection overlays after restoring canvas snapshots", () => {
+  const start = html.indexOf("function drawSnapshot(");
+  const end = html.indexOf("function storeCanvas(", start);
+  assert.match(html.slice(start, end), /clearSelection\(\)/);
 });
