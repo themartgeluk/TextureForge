@@ -11,7 +11,7 @@ on:
       - "vite.config.ts"
       - "src/**"
       - "src-tauri/**"
-      - "scripts/**"
+      - "scripts/**"\n      - "tests/**"\n      - "README.md"
       - ".github/workflows/build-windows.yml"
   pull_request:
     branches: [main]
