@@ -410,3 +410,19 @@ test("every drawing tool exposes its current pressed state", () => {
   assert.match(toolbar, /data-tool="brush" class="active" aria-keyshortcuts="B" aria-pressed="true"/);
   assert.match(toolbar, /data-tool="ellipseFill" aria-keyshortcuts="Shift\+O" aria-pressed="false"/);
 });
+
+test("grayscale and invert filters preserve alpha and skip transparent pixels", () => {
+  const s = sandboxFor(["adjustImageColors"]);
+  const image = { data: new Uint8ClampedArray([100, 150, 200, 255, 12, 34, 56, 0]) };
+  assert.equal(s.adjustImageColors(image, "grayscale"), 1);
+  assert.deepEqual([...image.data], [143, 143, 143, 255, 12, 34, 56, 0]);
+  assert.equal(s.adjustImageColors(image, "invert"), 1);
+  assert.deepEqual([...image.data], [112, 112, 112, 255, 12, 34, 56, 0]);
+});
+test("pixel filter buttons are visible and wired to their image transform", () => {
+  for (const id of ["grayscalePixels", "invertPixels"]) {
+    assert.match(html, new RegExp('id="' + id + '"'));
+    assert.ok(html.includes('$(id).onclick='));
+  }
+  assert.match(html, /adjustImageColors\(im,mode\)/);
+});
