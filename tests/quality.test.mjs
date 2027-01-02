@@ -356,3 +356,13 @@ test("library profiling command has bounded inputs and reports median and p95", 
   assert.match(script, /p95Ms/);
   assert.match(script, /speedRatio/);
 });
+
+test("export destination validation rejects unsafe Bedrock atlas paths", () => {
+  const s = sandboxFor(["pngCrc32", "validatePngData", "validatePackProject"], {
+    bedrockTextureInfo: () => ({ path: "../outside", atlas: "terrain", key: "bad" })
+  });
+  assert.throws(() => s.validatePackProject({
+    name: "Bad Bedrock", description: "", edition: "Bedrock", version: "1.21.11",
+    textures: { "minecraft/textures/block/stone.png": makePngDataUrl() }
+  }), /Unsafe export destination/);
+});
