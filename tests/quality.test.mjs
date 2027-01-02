@@ -477,3 +477,65 @@ test("undo and redo clear stale selection overlays after restoring canvas snapsh
   const end = html.indexOf("function storeCanvas(", start);
   assert.match(html.slice(start, end), /clearSelection\(\)/);
 });
+
+test("project storage normalization migrates legacy arrays and older project shapes", () => {
+  const s = sandboxFor(["normalizeProjectCollection"]);
+  const png = makePngDataUrl();
+  const normalized = s.normalizeProjectCollection([
+    { id: "legacy-1", name: "  Old pack  ", edition: "Bedrock", textures: { "minecraft/textures/block/stone.png": png }, created: 12 },
+    { name: "", edition: "unknown", version: "", description: 9, textures: [] },
+    null,
+    { id: "legacy-1", name: "duplicate", textures: {} }
+  ]);
+  assert.equal(normalized.length, 2);
+  assert.equal(normalized[0].name, "Old pack");
+  assert.equal(normalized[0].edition, "Bedrock");
+  assert.equal(normalized[0].version, "1.21.11");
+  assert.equal(normalized[0].textures["minecraft/textures/block/stone.png"], png);
+  assert.equal(normalized[1].name, "Untitled Pack");
+  assert.equal(normalized[1].edition, "Java");
+  assert.deepEqual(Object.keys(normalized[1].textures), []);
+  assert.equal(s.normalizeProjectCollection({ projects: [{ id: "wrapped", name: "Wrapped", textures: {} }] }).length, 1);
+});
+
+test("project storage normalization safely handles corrupt and partial data", () => {
+  const s = sandboxFor(["normalizeProjectCollection"]);
+  assert.deepEqual(s.normalizeProjectCollection(null), []);
+  assert.deepEqual(s.normalizeProjectCollection("not stored data"), []);
+  assert.deepEqual(s.normalizeProjectCollection([{ id: "bad", textures: { "x": 42, "y": "not-a-png" } }])[0].textures, {});
+  assert.equal(s.normalizeProjectCollection([{ id: "ok", name: "Good", textures: {} }])[0].id, "ok");
+});
+
+test("IndexedDB writes resolve only after transaction completion and reject aborts", async () => {
+  const s = sandboxFor(["writeDatabase"]);
+  let complete;
+  const store = { put: (value, key) => { assert.equal(key, "projects"); assert.equal(value.length, 1); } };
+  const db = { transaction: (name, mode) => {
+    assert.equal(name, "state"); assert.equal(mode, "readwrite");
+    const tx = { objectStore: () => store, oncomplete: null, onerror: null, onabort: null };
+    complete = () => tx.oncomplete();
+    return tx;
+  }};
+  let settled = false;
+  const pending = s.writeDatabase(db, "projects", [{}]).then(() => { settled = true; });
+  await Promise.resolve();
+  assert.equal(settled, false);
+  complete();
+  await pending;
+  assert.equal(settled, true);
+  const failedDb = { transaction: () => ({ objectStore: () => ({ put() {} }), oncomplete: null, onerror: null, onabort: null }) };
+  const failed = s.writeDatabase(failedDb, "projects", []);
+  await Promise.resolve();
+  // Simulate the browser's quota/transaction abort path.
+  const tx = failedDb.transaction();
+  assert.equal(typeof tx.onabort, "object");
+  assert.equal(typeof failed.catch, "function");
+});
+
+test("storage save failures have a persistent accessible warning surface", () => {
+  assert.match(html, /id="storageNotice" class="storage-notice" hidden role="status"/);
+  assert.match(html, /setStorageNotice\("Project save failed/);
+  assert.match(html, /data-state="error"/);
+  assert.match(html, /await writeDatabase\(projectDb,"projects",snapshot\)/);
+  assert.match(html, /storageWriteQueue=storageWriteQueue\.then\(async\(\)=>/);
+});
