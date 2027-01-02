@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.0 — Release preparation
+
+### Added
+- Added dedicated square mark and horizontal wordmark SVG assets. The header uses the horizontal asset on wider layouts and switches to the square mark on narrow screens; either asset can be replaced independently.
+
+### Improved
+- Unified the editor, texture workspace, toolbars, project tiles, dialogs and settings surfaces around a flat black and #55FF55 palette with crisp pixel-style borders.
+- Clarified settings hierarchy by separating project-data actions into a distinct section and tightening dialog headings, spacing and action placement.
+- Prepared package, native desktop and app metadata for version 0.4.0.
+
+### Verification
+- This entry records release preparation, not a published release. Windows installer and automated checks are pending the 0.4.0 pull request CI.
+
+
 ## 0.3.0 — Round 3 development
 
 ### Added
