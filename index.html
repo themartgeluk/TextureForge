@@ -502,6 +502,105 @@ dialog .dialog-actions{padding-top:12px;border-top:2px solid #444}
  .card .actions button{font-size:8px}
 }
 
+
+/* Inventory state clarity, multi-texture previews and compact viewport layouts. */
+.editor .side.left .asset{position:relative;min-height:48px;transition:background-color .08s,border-color .08s}
+.editor .side.left .asset .asset-copy{display:flex;flex:1;flex-direction:column;gap:2px;min-width:0}
+.editor .side.left .asset .asset-copy>b{color:inherit;font-size:10px;line-height:1.35}
+.editor .side.left .asset .asset-copy>small{color:#aaa;font-size:8px;line-height:1.35}
+.editor .side.left .asset.edited{border-left:3px solid #55FF55;padding-left:6px}
+.editor .side.left .asset.edited:not(.active){background:#1b291b}
+.editor .side.left .asset .asset-state{color:#55FF55!important;font-weight:700;letter-spacing:.04em}
+.editor .side.left .asset.active .asset-state{color:#caffca!important}
+.editor .side.left .asset:focus-visible,.editor .side.left .cat:focus-visible,#loadMore:focus-visible{position:relative;z-index:2;outline:2px solid #55FF55;outline-offset:2px}
+.editor .side.left .asset:active{background:#102510;border-color:#55FF55 #0a260a #0a260a #55FF55}
+.editor .side.left .asset:disabled{background:#181818;color:#777;border-color:#444 #101010 #101010 #444;cursor:not-allowed}
+.editor .side.left .asset:disabled .thumb{opacity:.45}
+.editor .side.left .asset .thumb{transition:none}
+.editor .side.left .asset .missing-thumb{background:#101010!important;color:#999;border-style:dashed}
+.cover-mosaic{display:grid;width:84px;height:76px;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:3px;padding:4px;background:#111;border:2px solid;border-color:#555 #080808 #080808 #555;image-rendering:pixelated}
+.cover-mosaic img{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:contain;image-rendering:pixelated;background:#303030;border:1px solid #555}
+.cover-mosaic img:nth-child(n+5){display:none}
+.card:focus-within{border-color:#55FF55 #174717 #174717 #55FF55;box-shadow:inset 2px 2px #343434}
+.card button:focus-visible,.card:focus-visible{outline:2px solid #55FF55;outline-offset:2px;position:relative;z-index:2}
+.card .actions button:disabled{background:#202020;color:#777;border-color:#444 #111 #111 #444;opacity:1}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #55FF55!important;outline-offset:2px!important}
+button:disabled,input:disabled,select:disabled,textarea:disabled{opacity:1!important;filter:none!important;cursor:not-allowed!important}
+button:disabled{color:#888!important;background:#202020!important;border-color:#444 #101010 #101010 #444!important}
+.editor{min-width:0;min-height:0;overflow:hidden}
+.editor>.side{min-width:0;min-height:0}
+.editor .side.left{display:flex;flex-direction:column}
+.editor .side.left #categories{flex:0 0 auto;max-height:30%;overflow:auto}
+.editor .side.left .assetlist{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+.editor .side.right{min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain}
+.editor .stage{min-width:0;min-height:0;overflow:hidden}
+.stagehead>div:first-child{min-width:0}
+.stagehead #assetStats{overflow-wrap:anywhere}
+.texture-actions{min-width:0}
+.texture-actions button{white-space:nowrap}
+.painttools{min-width:0;overflow-x:hidden}
+.painttools .tool-group{min-width:0}
+@media(max-width:1100px) and (min-width:761px){
+ .editor{grid-template-columns:minmax(185px,22vw) minmax(0,1fr) minmax(190px,21vw)}
+ .editor .side{padding:10px}
+ .editor .side.right{padding:12px 10px}
+ .editor .side.left .asset{min-height:42px;padding:4px}
+ .editor .side.left .thumb{width:30px;height:30px;flex-basis:30px}
+ .editor .side.left .asset .asset-copy>b{font-size:9px}
+ .texture-actions button{font-size:8px;padding:4px 5px}
+ .painttools .tool-group{flex:1 1 44%;padding:4px}
+}
+@media(max-width:760px){
+ .editor{inset:60px 0 0;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(118px,19vh) minmax(360px,1fr) auto;overflow-y:auto;overflow-x:hidden}
+ .editor .side.left{grid-column:1;grid-row:1;max-height:none;min-height:0;padding:8px 10px;border-right:0;border-bottom:3px solid #555}
+ .editor .side.left h3{margin:0 0 5px;font-size:12px}
+ .editor .side.left>button:first-child{width:auto;margin:0 0 4px;padding:4px 7px;font-size:9px}
+ .editor .side.left .label{display:none}
+ .editor .side.left .search{margin:4px 0 6px;padding:6px 8px;min-height:30px}
+ .editor .side.left #categories{display:flex;max-height:none;overflow-x:auto;overflow-y:hidden;gap:4px;padding:2px 1px 5px;scrollbar-width:thin}
+ .editor .side.left #categories .cat{width:auto;min-width:max-content;flex:0 0 auto;margin:0;padding:5px 7px;font-size:8px}
+ .editor .side.left .assetlist{display:flex;flex:0 0 auto;gap:5px;max-height:none;overflow-x:auto;overflow-y:hidden;margin:4px 0 0;padding:4px 0 6px;border-top:1px solid #444}
+ .editor .side.left .assetlist .asset{width:176px;min-width:176px;min-height:40px;flex:0 0 176px;margin:0;padding:4px;gap:6px}
+ .editor .side.left .assetlist .thumb{width:29px;height:29px;flex-basis:29px}
+ .editor .side.left .assetlist .asset-copy>b{font-size:9px}
+ .editor .side.left .assetlist .asset-copy>small{font-size:7px}
+ .editor .side.left #loadMore{width:auto!important;min-width:125px;flex:0 0 125px;margin:0!important}
+ .editor .stage{grid-column:1;grid-row:2;min-height:360px;overflow:visible}
+ .editor .side.right{grid-column:1;grid-row:3;display:block;max-height:none;overflow:visible;padding:12px;border-top:3px solid #555;border-left:0}
+ .editor .side.right h3{margin:0 0 10px}
+ .editor .side.right label{width:calc(50% - 8px);display:inline-block;vertical-align:top;margin:0 8px 9px 0}
+ .editor .side.right label input,.editor .side.right label select{min-height:34px}
+ .editor .side.right p{display:block}
+ .stagehead{align-items:flex-start}
+ .texture-actions{max-height:76px;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;align-content:center;padding-bottom:4px}
+ .texture-actions button{flex:0 0 auto}
+ .painttools{max-height:30vh;overflow-y:auto;overflow-x:hidden}
+ .painttools .tool-group{flex:1 1 145px}
+ .painttools .tool-group-drawing{flex:1 1 100%}
+ .canvasarea{min-height:0}
+}
+@media(max-width:480px){
+ .editor{grid-template-rows:minmax(112px,20vh) minmax(330px,1fr) auto}
+ .editor .side.left{padding:6px 8px}
+ .editor .side.left .assetlist .asset{width:150px;min-width:150px;flex-basis:150px}
+ .editor .stage{min-height:330px}
+ .editor .side.right{padding:9px}
+ .editor .side.right label{width:calc(50% - 5px);margin-right:5px;font-size:9px}
+ .editor .side.right label input,.editor .side.right label select{min-height:30px;font-size:9px}
+ .stagehead{padding:7px}
+ .texture-actions{max-height:65px}
+ .texture-actions button{font-size:8px;padding:4px 5px}
+ .painttools{max-height:28vh;padding:5px}
+ .painttools .tool-group{min-width:calc(50% - 4px);flex:1 1 calc(50% - 4px);padding:3px}
+ .painttools .tool-group-drawing{min-width:100%;flex-basis:100%}
+ .painttools .tool-group button{min-width:25px;padding:3px 4px;font-size:8px}
+ .preview{width:82%;padding:9px}
+ .card .cover-mosaic{width:70px;height:64px}
+}
+@media(prefers-reduced-motion:reduce){
+ .editor .side.left .asset,.card,.card:hover{transition:none!important}
+}
+
 </style></head>
 <body>
 <div id="storageNotice" class="storage-notice" hidden role="status"></div><header class="top"><div class="brand">Texture<span>Forge</span><small>MINECRAFT RESOURCE PACK STUDIO</small></div><div style="display:flex;gap:7px;align-items:center"><button id="helpOpen" aria-haspopup="dialog">Help</button><button id="settingsOpen" aria-haspopup="dialog">Settings</button><button id="minecraftStatus">Minecraft</button><button id="backupExport">Export backup</button><button id="backupImport">Import backup</button><button id="restoreRecovery">Restore local recovery</button><button id="exportAll">Export all packs</button><button class="primary" id="new">＋ New project</button><input id="backupFile" type="file" accept=".json,.tfbackup.json,application/json" hidden></div></header>
@@ -599,7 +698,7 @@ $("backupExport").onclick=()=>{if(!projects.length){toast("There are no projects
 $("backupImport").onclick=()=>$("backupFile").click();
 $("restoreRecovery").onclick=async()=>{let recovered=readLegacyProjects();if(!recovered.length){toast("No local recovery copy was found");return}if(!confirm("Restore "+recovered.length+" project(s) from the local recovery copy? Current projects will be replaced."))return;projects=recovered;persist();render();$("exportAll").disabled=!projects.length;toast("Restored "+projects.length+" projects from local recovery")};
 $("backupFile").onchange=async e=>{let file=e.target.files[0];if(!file)return;if(file.size>80*1024*1024){toast("Backup is too large (80 MB maximum)");e.target.value="";return}try{let data=JSON.parse(await file.text());if(data.app!=="TextureForge"||data.format!==1||!Array.isArray(data.projects))throw Error("This is not a supported TextureForge backup");let incoming=data.projects.filter(p=>p&&typeof p.name==="string"&&typeof p.version==="string"&&p.textures&&typeof p.textures==="object"&&!Array.isArray(p.textures));if(!incoming.length)throw Error("No valid projects found in backup");if(!confirm("Import "+incoming.length+" project(s)? Existing projects will stay untouched."))return;let restored=incoming.map(p=>({...p,id:crypto.randomUUID(),textures:{...p.textures},created:Date.now()}));projects=[...restored,...projects];persist();render();toast("Imported "+restored.length+" project(s)")}catch(err){toast(err.message||"Could not read this backup")}finally{e.target.value=""}};
-function render(){$("exportAll").disabled=!projects.length;$("restoreRecovery").disabled=!readLegacyProjects().length;let total=projects.reduce((n,p)=>n+Object.keys(p.textures||{}).length,0);$("projectCount").textContent=projects.length;$("textureCount").textContent=total;let q=($("projectSearch")?.value||"").trim().toLowerCase(),sort=$("projectSort")?.value||"recent",list=projects.filter(p=>!q||[p.name,p.edition,p.version,p.description].some(v=>String(v||"").toLowerCase().includes(q)));list.sort((a,b)=>sort==="name"?a.name.localeCompare(b.name):sort==="textures"?Object.keys(b.textures||{}).length-Object.keys(a.textures||{}).length:sort==="updated"?(b.updated||b.created||0)-(a.updated||a.created||0):(b.lastOpened||b.updated||b.created||0)-(a.lastOpened||a.updated||a.created||0));$("projects").innerHTML=list.map(p=>{let edits=Object.entries(p.textures||{}),cover=p.icon?'<img src="'+p.icon+'" alt="" loading="lazy">':edits.length?'<img src="'+edits[0][1]+'" alt="" loading="lazy">':'<div class="cube"></div>',updated=new Date(p.updated||p.created||Date.now()).toLocaleDateString(),description=(p.description||"No project description yet").trim();return '<article class="card"><div class="cover">'+cover+'<span class="cover-tag">'+(edits.length?edits.length+' CUSTOM TEXTURE'+(edits.length===1?'':'S'):'NEW PROJECT')+'</span></div><div class="cardbody"><div class="card-title"><b>'+esc(p.name)+'</b><span class="edition-mark">'+esc(p.edition)+'</span></div><div class="card-version"><span>'+esc(p.version)+'</span><span>UPDATED '+esc(updated)+'</span></div><p class="card-description">'+esc(description)+'</p><div class="card-stats"><b>'+edits.length+'</b><span>CUSTOM TEXTURES</span><span class="card-format">'+(p.edition==="Bedrock"?"MCPACK":"RESOURCE-PACK ZIP")+'</span></div><div class="actions"><button data-open="'+p.id+'">Open workspace <span>→</span></button><span><button data-dup="'+p.id+'" title="Duplicate project">Duplicate</button> <button data-del="'+p.id+'" title="Delete project">Delete</button></span></div></div></article>'}).join("")||(q?'<div class="empty project-empty"><div class="empty-icon">⌕</div><h3>No matching projects</h3><p>Try a different name, edition or version.</p><button id="clearProjectSearch">Clear search</button></div>':'<div class="empty project-empty"><div class="empty-icon">✚</div><h3>Your workspace is empty</h3><p>Create a resource pack project to start editing Minecraft textures.</p><button class="primary" id="emptyCreate">＋ Create first project</button></div>')}
+function render(){$("exportAll").disabled=!projects.length;$("restoreRecovery").disabled=!readLegacyProjects().length;let total=projects.reduce((n,p)=>n+Object.keys(p.textures||{}).length,0);$("projectCount").textContent=projects.length;$("textureCount").textContent=total;let q=($("projectSearch")?.value||"").trim().toLowerCase(),sort=$("projectSort")?.value||"recent",list=projects.filter(p=>!q||[p.name,p.edition,p.version,p.description].some(v=>String(v||"").toLowerCase().includes(q)));list.sort((a,b)=>sort==="name"?a.name.localeCompare(b.name):sort==="textures"?Object.keys(b.textures||{}).length-Object.keys(a.textures||{}).length:sort==="updated"?(b.updated||b.created||0)-(a.updated||a.created||0):(b.lastOpened||b.updated||b.created||0)-(a.lastOpened||a.updated||a.created||0));$("projects").innerHTML=list.map(p=>{let edits=Object.entries(p.textures||{}),previewTiles=edits.slice(0,4).map(([path,data])=>'<img src="'+data+'" alt="" loading="lazy">').join(""),cover=p.icon?'<img src="'+p.icon+'" alt="'+esc(p.name)+' pack icon" loading="lazy">':edits.length?'<div class="cover-mosaic" aria-label="Custom texture previews">'+previewTiles+'</div>':'<div class="cube"></div>',updated=new Date(p.updated||p.created||Date.now()).toLocaleDateString(),description=(p.description||"No project description yet").trim();return '<article class="card"><div class="cover">'+cover+'<span class="cover-tag">'+(edits.length?edits.length+' CUSTOM TEXTURE'+(edits.length===1?'':'S'):'NEW PROJECT')+'</span></div><div class="cardbody"><div class="card-title"><b>'+esc(p.name)+'</b><span class="edition-mark">'+esc(p.edition)+'</span></div><div class="card-version"><span>MINECRAFT '+esc(p.version)+'</span><span>UPDATED '+esc(updated)+'</span></div><p class="card-description">'+esc(description)+'</p><div class="card-stats"><b>'+edits.length+'</b><span>CUSTOM TEXTURES</span><span class="card-format">'+(p.edition==="Bedrock"?"MCPACK":"RESOURCE-PACK ZIP")+'</span></div><div class="actions"><button data-open="'+p.id+'">Open workspace <span>→</span></button><span><button data-dup="'+p.id+'" title="Duplicate project">Duplicate</button> <button data-del="'+p.id+'" title="Delete project">Delete</button></span></div></div></article>'}).join("")||(q?'<div class="empty project-empty"><div class="empty-icon">⌕</div><h3>No matching projects</h3><p>Try a different name, edition or version.</p><button id="clearProjectSearch">Clear search</button></div>':'<div class="empty project-empty"><div class="empty-icon">✚</div><h3>Your workspace is empty</h3><p>Create a resource pack project to start editing Minecraft textures.</p><button class="primary" id="emptyCreate">＋ Create first project</button></div>')
 $("projectSearch").oninput=render;$("projectSort").onchange=render;$("projects").addEventListener("click",e=>{if(e.target.closest("#clearProjectSearch")){$("projectSearch").value="";render()}if(e.target.closest("#emptyCreate"))$("new").click()});
 $("new").onclick=()=>{let name=prompt("Project name","My Resource Pack");if(name===null)return;let pref=readPreferences(),p={id:crypto.randomUUID(),name:name.trim()||"Untitled Pack",edition:pref.edition,version:versions.includes(pref.version)?pref.version:"1.21.11",description:"Created with TextureForge",textures:{},created:Date.now()};projects.unshift(p);persist();render();open(p.id)};
 $("projects").onclick=e=>{let b=e.target.closest("button");if(!b)return;let p=projects.find(x=>x.id===b.dataset.open||x.id===b.dataset.dup||x.id===b.dataset.del);if(!p)return;if(b.dataset.open)open(p.id);if(b.dataset.dup){projects.unshift({...p,id:crypto.randomUUID(),name:p.name+" copy",textures:{...p.textures}});persist();render()}if(b.dataset.del&&(!readPreferences().confirmDestructive||confirm("Delete "+p.name+"?"))){projects=projects.filter(x=>x.id!==p.id);persist();render()}};
@@ -612,7 +711,7 @@ function groupOf(path){let p=path.toLowerCase();if(p.includes("/textures/block/"
 function createAssetFilter(){let lastPaths=null,lastKey="",lastResult=[];return function(paths,groups,index,selectedCategory,query){let q=String(query||"").trim().toLowerCase(),key=selectedCategory+"|"+q;if(paths===lastPaths&&key===lastKey)return lastResult;let all=selectedCategory==="All textures",out=[];for(let i=0;i<paths.length;i++){let path=paths[i];if((all||(groups[path]||groupOf(path))===selectedCategory)&&(!q||(index[path]||path.toLowerCase()).includes(q)))out.push(path)}lastPaths=paths;lastKey=key;lastResult=out;return out}}
 const filterVisibleAssets=createAssetFilter();
 function visibleAssets(){return filterVisibleAssets(assets,assetGroups,assetSearchIndex,category,$("search").value)}
-function renderAssets(){let counts=assetGroupCounts;counts["All textures"]=assets.length;$("categories").setAttribute("role","group");$("categories").setAttribute("aria-label","Texture categories");$("categories").innerHTML=categories.map(c=>'<button type="button" class="cat '+(category===c?"active":"")+'" data-cat="'+c+'" aria-pressed="'+String(category===c)+'"><span>'+c+'</span><span class="muted">'+(counts[c]||0)+'</span></button>').join("");let arr=visibleAssets(),slice=arr.slice(0,shown);$("assetStats").textContent=assets.length.toLocaleString()+" vanilla textures · "+arr.length.toLocaleString()+" shown in "+category.toLowerCase()+" · "+Object.keys(current()?.textures||{}).length+" edited";$("assetlist").innerHTML=slice.map(a=>'<button class="asset '+(a===selected?"active":"")+'" data-asset="'+a+'" aria-pressed="'+String(a===selected)+'">'+(assetUrl(a)?'<img class="thumb" loading="lazy" src="'+assetUrl(a)+'" alt="">':'<span class="thumb missing-thumb" title="Missing from Mojang asset index">?</span>')+'<span><b>'+esc(a.split("/").pop().replace(".png","").replaceAll("_"," "))+'</b><small class="muted" style="display:block;font-size:9px;overflow-wrap:anywhere">'+esc(a.replace("minecraft/textures/",""))+'</small></span></button>').join("")+(arr.length>shown?'<button id="loadMore" style="width:100%;margin-top:8px">Load 160 more · '+(arr.length-shown)+' remaining</button>':"")||'<p class="muted">No textures match this search.</p>';$("assetlist").querySelectorAll("img.thumb").forEach(img=>img.addEventListener("error",()=>{let fallback=document.createElement("span");fallback.className="thumb missing-thumb";fallback.textContent="?";fallback.title="Texture image could not be loaded";img.replaceWith(fallback)},{once:true}))}
+function renderAssets(){let counts=assetGroupCounts;counts["All textures"]=assets.length;$("categories").setAttribute("role","group");$("categories").setAttribute("aria-label","Texture categories");$("categories").innerHTML=categories.map(c=>'<button type="button" class="cat '+(category===c?"active":"")+'" data-cat="'+c+'" aria-pressed="'+String(category===c)+'"><span>'+c+'</span><span class="muted">'+(counts[c]||0)+'</span></button>').join("");let arr=visibleAssets(),slice=arr.slice(0,shown),editedTextures=current()?.textures||{};$("assetStats").textContent=assets.length.toLocaleString()+" vanilla textures · "+arr.length.toLocaleString()+" shown in "+category.toLowerCase()+" · "+Object.keys(editedTextures).length+" edited";$("assetlist").innerHTML=slice.map(a=>{let edited=!!editedTextures[a],name=a.split("/").pop().replace(".png","").replaceAll("_"," "),isSelected=a===selected;return '<button type="button" class="asset '+(isSelected?"active ":"")+(edited?"edited":"")+'" data-asset="'+a+'" title="'+esc(a)+'" aria-label="'+esc(name+(edited?", edited":"")+(isSelected?", selected":""))+'" aria-pressed="'+String(isSelected)+'" data-edited="'+String(edited)+'">'+(assetUrl(a)?'<img class="thumb" loading="lazy" src="'+assetUrl(a)+'" alt="">':'<span class="thumb missing-thumb" title="Missing from Mojang asset index">?</span>')+'<span class="asset-copy"><b>'+esc(name)+'</b><small class="muted">'+esc(a.replace("minecraft/textures/",""))+'</small>'+(edited?'<small class="asset-state">EDITED IN THIS PACK</small>':'')+'</span></button>'}).join("")+(arr.length>shown?'<button id="loadMore" style="width:100%;margin-top:8px">Load 160 more · '+(arr.length-shown)+' remaining</button>':"")||'<p class="muted">No textures match this search.</p>';$("assetlist").querySelectorAll("img.thumb").forEach(img=>img.addEventListener("error",()=>{let fallback=document.createElement("span");fallback.className="thumb missing-thumb";fallback.textContent="?";fallback.title="Texture image could not be loaded";img.replaceWith(fallback)},{once:true}))}
 
 $("categories").onclick=e=>{let b=e.target.closest("[data-cat]");if(b){category=b.dataset.cat;shown=160;renderAssets()}};
 $("assetlist").onclick=e=>{if(e.target.closest("#loadMore")){shown+=160;renderAssets();return}let b=e.target.closest("[data-asset]");if(b){selected=b.dataset.asset;$("selectedName").textContent=selected.replace("minecraft/textures/","");showSelected();renderAssets()}};
