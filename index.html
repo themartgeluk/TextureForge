@@ -129,6 +129,144 @@ dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:
 @media(max-width:760px){.top{height:auto;min-height:60px;padding:9px 11px;gap:8px;flex-wrap:wrap}.top>div:last-child{flex-wrap:wrap}.welcome{grid-template-columns:1fr}.editor{inset:60px 0 0;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(118px,23vh) minmax(0,1fr)}.editor .side.left{max-height:23vh}.editor .stage{min-height:0}.stagehead{padding:8px}.texture-actions{max-height:74px}.painttools{max-height:30vh;overflow-y:auto}.preview{width:min(72%,360px)}}
 @media(max-width:480px){.editor{grid-template-rows:minmax(105px,20vh) minmax(0,1fr)}.h1{font-size:25px}.top button{font-size:9px;padding:6px}.painttools button{font-size:9px;padding:5px}.preview{width:82%;padding:12px}}
 
+
+/* Responsive polish round: fix narrow-header overflow and keep all editor panels reachable. */
+:root{--ui-black:#000;--ui-panel:#171717;--ui-panel-raised:#242424;--ui-edge:#686868;--ui-green:#55FF55}
+html,body{min-width:320px;min-height:100%;background:#000}
+body{overflow-x:hidden}
+.top{height:62px;min-height:62px;padding:0 14px 0 18px;gap:14px;overflow:hidden;background:#151515;border-bottom:3px solid #555}
+.brand{flex:0 0 auto;white-space:nowrap;font-size:18px;letter-spacing:0}
+.top>div:last-child{display:flex;flex:1 1 auto;min-width:0;max-width:calc(100vw - 265px);align-items:center;justify-content:flex-end;gap:5px!important;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;scrollbar-width:thin;scrollbar-color:#55FF55 #202020;padding:4px 2px}
+.top>div:last-child button{flex:0 0 auto;white-space:nowrap;font-size:10px;padding:7px 8px}
+.top>div:last-child::-webkit-scrollbar{height:4px}
+.top>div:last-child::-webkit-scrollbar-thumb{background:#55FF55}
+main{width:min(100%,1440px);padding:30px clamp(14px,2.4vw,34px) 48px;background:#000}
+.head{padding-bottom:13px;border-bottom:2px solid #444}
+.h1{font-size:clamp(23px,3vw,31px);line-height:1.25;letter-spacing:0;margin:0 0 5px}
+.head .muted{font-size:12px;line-height:1.5;color:#c0c0c0}
+.welcome{margin:14px 0;padding:13px 15px;gap:14px}
+.welcome h2{font-size:14px}
+.welcome p,.welcome li{font-size:11px;line-height:1.55}
+.dash-stats{margin:14px 0 0;padding:10px 14px;gap:clamp(12px,2.5vw,28px)}
+.dash-stats strong{font-size:15px}
+.dash-stats span{font-size:9px}
+.project-toolbar{margin-top:13px}
+.project-toolbar .search,.project-toolbar select{min-height:38px;font-size:11px}
+.grid{gap:12px;margin-top:13px;grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr))}
+.card{min-width:0}
+.cardbody>b,.card-title>b{font-size:12px;line-height:1.5}
+.meta{font-size:10px;line-height:1.5;color:#c0c0c0}
+.actions{gap:8px;flex-wrap:wrap}
+.editor{inset:62px 0 0;grid-template-columns:clamp(220px,19vw,270px) minmax(0,1fr) clamp(225px,18vw,260px);grid-template-rows:minmax(0,1fr);background:#000}
+.editor>.side.left{min-width:0;background:#171717;border-right:3px solid #555;padding:13px 12px;overflow:auto}
+.editor>.side.right{display:block;min-width:0;background:#171717;border-left:3px solid #555;border-right:0;padding:14px 13px;overflow:auto}
+.editor .side h3{font-size:14px;line-height:1.4;margin:3px 5px 12px;padding-bottom:9px;border-bottom:2px solid #444}
+.editor .side>button:first-child{width:auto;margin:0 0 10px;padding:6px 9px;font-size:10px}
+.editor .side .label{display:block!important;font-size:10px;letter-spacing:0;color:#55FF55;font-weight:700;margin:8px 0}
+.editor .search{font-size:11px;min-height:36px;margin:6px 0 9px}
+.editor .cat{font-size:10px;padding:6px 7px;min-height:30px}
+.editor .cat span:last-child{font-size:9px;color:#c0c0c0}
+.editor .assetlist{margin-top:8px;padding-top:7px}
+.editor .asset{font-size:10px;line-height:1.35;padding:5px;min-height:42px}
+.editor .asset .meta{font-size:9px}
+.editor .thumb{width:32px;height:32px;flex:0 0 32px}
+.editor .stage{min-width:0;min-height:0;display:flex;flex-direction:column;background:#101010}
+.stagehead{min-width:0;gap:10px;padding:10px 12px;min-height:0;align-items:center}
+.stagehead>div:first-child{min-width:115px;flex:0 1 auto}
+.stagehead b{font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.stagehead .meta{font-size:10px}
+.texture-actions{min-width:0;justify-content:flex-end;gap:4px}
+.texture-actions button{font-size:9px;padding:6px 7px;white-space:nowrap}
+.canvasarea{min-width:0;min-height:180px;flex:1 1 auto}
+.preview{width:min(62%,460px);max-width:calc(100% - 32px);max-height:calc(100% - 32px);padding:clamp(10px,2vw,18px)}
+.preview img{max-width:100%;max-height:100%;object-fit:contain}
+.painttools{min-width:0;max-height:34vh;overflow:auto;align-content:flex-start;gap:4px;padding:8px}
+.painttools button{font-size:9px;min-height:30px;padding:5px 7px;white-space:nowrap}
+.painttools input[type=range]{width:68px}
+.editor .right .label{display:block!important;color:#55FF55;font-size:10px;letter-spacing:0;margin:8px 0}
+.editor .right label{font-size:10px;line-height:1.5;margin:10px 0;color:#eee}
+.editor .right input,.editor .right select{font-size:10px;min-height:34px;padding:7px}
+.editor .right p{font-size:10px;line-height:1.55;padding:9px;margin:9px 0}
+.mc-panel{max-height:calc(100vh - 90px);overflow:auto}
+dialog{max-height:min(86vh,760px);overflow:auto}
+dialog p,dialog li{font-size:11px;line-height:1.65}
+button,input,select{min-width:0}
+button:disabled{opacity:.48;cursor:not-allowed}
+@media(max-width:1100px){
+ .top{padding-left:12px}
+ .top>div:last-child{max-width:calc(100vw - 220px)}
+ .editor{grid-template-columns:205px minmax(0,1fr) 220px}
+ .editor>.side.left,.editor>.side.right{padding-left:10px;padding-right:10px}
+ .stagehead{align-items:flex-start;flex-direction:column}
+ .texture-actions{justify-content:flex-start;width:100%}
+ .texture-actions button{font-size:9px}
+ .preview{width:min(68%,390px)}
+}
+@media(max-width:760px){
+ .top{height:60px;min-height:60px;padding:0 8px;gap:8px}
+ .brand{font-size:15px}
+ .top>div:last-child{max-width:calc(100vw - 150px);justify-content:flex-start}
+ .top>div:last-child button{font-size:9px;padding:6px 7px}
+ main{padding:22px 12px 36px}
+ .welcome{grid-template-columns:1fr;gap:8px}
+ .welcome ol{padding-left:18px}
+ .dash-stats{width:100%;justify-content:space-between;gap:8px;padding:9px}
+ .dash-stats strong{font-size:11px}
+ .dash-stats span{font-size:8px;letter-spacing:0}
+ .project-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(125px,.8fr);gap:7px}
+ .project-toolbar .search,.project-toolbar select{width:100%;min-width:0}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:9px}
+ .editor{inset:60px 0 0;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(160px,24vh) minmax(220px,1fr) minmax(145px,22vh);overflow:hidden}
+ .editor>.side.left{display:flex;flex-direction:column;max-height:none;min-height:0;border:0;border-bottom:3px solid #555;padding:7px 10px;overflow:hidden}
+ .editor>.side.left>button:first-child{align-self:flex-start;margin:0 0 3px;padding:4px 7px}
+ .editor .side h3{font-size:11px;margin:0 0 5px;padding:0;border:0}
+ .editor .side .label{display:none!important}
+ .editor .side.left .search{margin:3px 0 5px;min-height:30px;padding:6px 8px}
+ #categories{display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;flex:0 0 auto;max-width:100%;scrollbar-width:thin;scrollbar-color:#55FF55 #222}
+ .editor .cat{display:flex!important;flex:0 0 auto;width:auto;min-height:27px;margin:0;padding:4px 7px;font-size:9px;white-space:nowrap}
+ .editor .cat span:last-child{margin-left:7px}
+ .editor .side.left .assetlist{display:flex;flex:1 1 auto;min-height:0;overflow-x:auto;overflow-y:hidden;gap:5px;margin:5px 0 0;padding:5px 0 0;border-top:1px solid #555}
+ .editor .side.left .asset{flex:0 0 150px;width:150px;min-width:0;min-height:40px;margin:0}
+ .editor .stage{min-height:0;overflow:hidden}
+ .stagehead{flex:0 0 auto;padding:7px 9px;gap:5px}
+ .stagehead>div:first-child{min-width:0}
+ .stagehead .label{display:none!important}
+ .texture-actions{max-height:56px;overflow:auto;flex-wrap:nowrap;scrollbar-width:thin}
+ .texture-actions button{flex:0 0 auto;font-size:8px;padding:5px 6px}
+ .canvasarea{min-height:0}
+ .preview{width:min(65%,340px);max-height:90%;padding:10px}
+ .painttools{max-height:28vh;flex:0 0 auto}
+ .painttools button{font-size:8px;min-height:27px;padding:4px 6px}
+ .painttools .toolgap{display:none}
+ .editor>.side.right{display:block;max-height:none;min-height:0;overflow:auto;border:0;border-top:3px solid #555;padding:8px 10px}
+ .editor>.side.right h3{font-size:11px;margin:0 0 5px}
+ .editor>.side.right .label{display:none!important}
+ .editor>.side.right label{display:inline-flex;vertical-align:top;flex-direction:column;width:calc(50% - 7px);margin:4px 6px 5px 0;font-size:9px}
+ .editor>.side.right label input,.editor>.side.right label select{margin-top:3px;min-height:29px;padding:5px}
+ .editor>.side.right p{font-size:9px;padding:6px;margin:5px 0}
+}
+@media(max-width:480px){
+ .brand{font-size:13px}
+ .top{gap:5px;padding:0 6px}
+ .top>div:last-child{max-width:calc(100vw - 125px);gap:3px!important}
+ .top>div:last-child button{font-size:8px;padding:5px 6px}
+ .h1{font-size:23px}
+ .project-toolbar{grid-template-columns:1fr}
+ .editor{grid-template-rows:minmax(150px,23vh) minmax(190px,1fr) minmax(140px,22vh)}
+ .editor .side.left .asset{flex-basis:132px}
+ .stagehead{padding:5px 7px}
+ .texture-actions{max-height:48px}
+ .texture-actions button{font-size:8px}
+ .preview{width:76%;padding:8px}
+ .editor>.side.right label{width:calc(50% - 5px);margin-right:4px}
+}
+@media(max-height:650px) and (max-width:760px){
+ .editor{grid-template-rows:125px minmax(180px,1fr) 115px}
+ .editor>.side.right p{display:none}
+ .painttools{max-height:23vh}
+}
+@media(prefers-reduced-motion:reduce){.card,.card:hover,button{transition:none!important}}
+
 </style></head>
 <body>
 <div id="storageNotice" class="storage-notice" hidden role="status"></div><header class="top"><div class="brand">Texture<span>Forge</span><small>MINECRAFT RESOURCE PACK STUDIO</small></div><div style="display:flex;gap:7px;align-items:center"><button id="helpOpen" aria-haspopup="dialog">Help</button><button id="settingsOpen" aria-haspopup="dialog">Settings</button><button id="minecraftStatus">Minecraft</button><button id="backupExport">Export backup</button><button id="backupImport">Import backup</button><button id="restoreRecovery">Restore local recovery</button><button id="exportAll">Export all packs</button><button class="primary" id="new">＋ New project</button><input id="backupFile" type="file" accept=".json,.tfbackup.json,application/json" hidden></div></header>
