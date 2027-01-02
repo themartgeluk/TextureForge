@@ -546,25 +546,24 @@ test("storage save failures have a persistent accessible warning surface", () =>
 test("project save and load round-trip preserves normalized project data", async () => {
   const s = sandboxFor(["writeDatabase", "readDatabase", "normalizeProjectCollection"]);
   const values = new Map(), db = {
-    transaction: (name, mode) => ({
-      objectStore: () => ({
-        put: (value, key) => values.set(key, structuredClone(value)),
-        get: key => {
-          const request = { result: undefined, onsuccess: null, onerror: null };
-          queueMicrotask(() => { request.result = structuredClone(values.get(key)); request.onsuccess?.(); });
-          return request;
-        }
-      }),
-      oncomplete: null, onerror: null, onabort: null
-    })
+    transaction: () => {
+      const tx = {
+        objectStore: () => ({
+          put: (value, key) => values.set(key, structuredClone(value)),
+          get: key => {
+            const request = { result: undefined, onsuccess: null, onerror: null };
+            queueMicrotask(() => { request.result = structuredClone(values.get(key)); request.onsuccess?.(); });
+            return request;
+          }
+        }),
+        oncomplete: null, onerror: null, onabort: null
+      };
+      queueMicrotask(() => tx.oncomplete?.());
+      return tx;
+    }
   };
   const original = [{ id: "round-trip", name: "Round trip", edition: "Java", version: "1.21.11", description: "Storage test", textures: { "minecraft/textures/block/stone.png": makePngDataUrl() }, created: 123 }];
-  const write = s.writeDatabase(db, "projects", original);
-  await Promise.resolve();
-  await Promise.resolve();
-  // Transaction completion is the durability boundary for the write.
-  // The fake store exposes the pending transaction callback via the wrapper below.
-  await write;
+  await s.writeDatabase(db, "projects", original);
   const loaded = await s.readDatabase(db, "projects");
   assert.equal(JSON.stringify(s.normalizeProjectCollection(loaded)), JSON.stringify(s.normalizeProjectCollection(original)));
 });
