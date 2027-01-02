@@ -471,3 +471,9 @@ test("batch export skips empty projects and stays enabled after project changes"
   assert.match(html, /Exported \+exportable\.length/);
   assert.match(html, /function render\(\)\{\$\("exportAll"\)\.disabled=!projects\.length/);
 });
+
+test("undo and redo clear stale selection overlays after restoring canvas snapshots", () => {
+  const start = html.indexOf("function drawSnapshot(");
+  const end = html.indexOf("function storeCanvas(", start);
+  assert.match(html.slice(start, end), /clearSelection\(\)/);
+});
