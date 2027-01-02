@@ -846,7 +846,55 @@ button:disabled{color:#888!important;background:#202020!important;border-color:#
  #home .block-tile b{font-size:6px}
 }
 @media(max-width:390px){#home .block-showcase{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style></head>
+</style>
+<style>
+/* TextureForge 0.4.0: flat black surfaces, sharp pixel edges and a single green accent. */
+:root{--bg:#090909;--panel:#141414;--panel2:#1d1d1d;--line:#393939;--line2:#626262;--muted:#aaa;--text:#f2f2f2;--green:#55FF55;--green2:#28b928;--amber:#e3b65b}
+body{background:#090909;color:#f2f2f2}
+button{border-radius:0;background:#1a1a1a;border-color:#494949}
+button:hover{background:#262626;border-color:#55FF55}
+button.primary{background:#55FF55;border-color:#55FF55;color:#080808}
+button.primary:hover{background:#7aff7a;border-color:#7aff7a;color:#080808}
+.top{background:#101010;border-bottom:3px solid #555;padding-left:22px;padding-right:22px}
+.brand{display:flex;align-items:center;min-width:0}
+.brand-wordmark{display:block;width:min(270px,28vw);height:42px;object-fit:contain;object-position:left center}
+.brand-mark{display:none;width:38px;height:38px;image-rendering:pixelated}
+@media(max-width:560px){.brand-wordmark{display:none}.brand-mark{display:block}}
+main{background:none}
+#home .empty-home,.card,.editor .side,.stage,.stagehead,.painttools,.right,.mc-panel{background:#111;border-color:#454545;border-radius:0;box-shadow:none}
+#home .empty-home{border:2px solid #555;border-left:4px solid #55FF55}
+#home .block-tile{background:#171717;border:2px solid #494949;border-radius:0}
+#home .block-tile:hover{border-color:#55FF55}
+#home .block-tile b,.stagehead b,.dialog-head h2{color:#55FF55}
+#home .pixel-block{border:2px solid #777;border-radius:0;box-shadow:3px 3px 0 #000}
+.card{border-width:2px}
+.card:hover{border-color:#55FF55}
+.editor{background:#090909}
+.editor .side{border-right:2px solid #555}
+.editor .right{border-left:2px solid #555}
+.stagehead{border-bottom:3px solid #555}
+.canvasarea{background-color:#101010}
+.preview{border:2px solid #777;outline:3px solid #292929;outline-offset:3px}
+.painttools{border-top:2px solid #555}
+.painttools button.active,.cat.active,.asset.active{border-color:#55FF55;color:#55FF55;background:#1b2b1b;box-shadow:inset 3px 0 #55FF55}
+.cat,.asset{border-radius:0}
+#settingsDialog,#helpDialog{background:#111;border:3px solid #666;border-radius:0;box-shadow:8px 8px 0 #000;padding:0}
+#settingsDialog .dialog-head,#helpDialog .dialog-head{background:#1b1b1b;border-bottom:3px solid #555;padding:14px 18px}
+#settingsDialog>label:not(.preference-check){margin:15px 18px;font-size:11px;color:#ddd}
+#settingsDialog>label:not(.preference-check) select,#settingsDialog select{background:#090909;border:2px solid #555;border-radius:0;color:#fff}
+#settingsDialog>p{margin:10px 18px;background:#191919;border-left:3px solid #55FF55;padding:9px;color:#bbb}
+#settingsDialog .settings-data{margin:18px;padding:14px;background:#191919;border:2px solid #555;border-left:4px solid #55FF55}
+#settingsDialog .settings-data h3{margin:0;color:#55FF55;font-size:13px}
+#settingsDialog .settings-data-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#settingsDialog .preference-check{margin:12px 18px;padding:10px;background:#191919;border:1px solid #444}
+#settingsDialog .dialog-actions{padding:14px 18px;background:#101010;border-top:3px solid #555}
+#helpDialog ol,#helpDialog ul,#helpDialog h3,#helpDialog p{margin-left:20px;margin-right:20px}
+#helpDialog h3{color:#55FF55}
+#helpDialog li,#helpDialog p{line-height:1.75}
+@media(max-width:700px){.top{padding-left:12px;padding-right:12px}.brand-wordmark{width:230px}.editor .side{border-right:0;border-bottom:2px solid #555}.stagehead{border-bottom-width:2px}.settings-data-actions{grid-template-columns:1fr}}
+</style>
+
+</head>
 <body>
 <div id="storageNotice" class="storage-notice" hidden role="status"></div><header class="top"><div class="brand"><img class="brand-wordmark" src="./src/assets/branding/textureforge-wordmark.svg" alt="TextureForge — Minecraft Resource Pack Studio"><img class="brand-mark" src="./src/assets/branding/textureforge-mark.svg" alt="" aria-hidden="true"></div><div class="top-actions"><button id="helpOpen" aria-haspopup="dialog">Help</button><button id="settingsOpen" aria-haspopup="dialog">Settings</button><button id="minecraftStatus">Minecraft</button></div><button class="primary top-start" id="new">＋ New project</button></header>
 <dialog id="helpDialog" aria-labelledby="helpTitle"><div class="dialog-head"><h2 id="helpTitle">Getting started</h2><button id="helpClose" aria-label="Close help">Close</button></div><ol><li><b>Create a project.</b> Choose Java or Bedrock.</li><li><b>Find a texture.</b> Search or browse the vanilla library.</li><li><b>Edit pixels.</b> Use the drawing tools, undo/redo and transforms.</li><li><b>Export your pack.</b> Java uses ZIP; Bedrock uses MCPACK.</li><li><b>Keep a backup.</b> Export a portable project backup from the top bar.</li></ol><p class="muted">Vanilla textures are retrieved from Mojang's asset index. An internet connection may be needed when the index is not cached.</p><h3>Keyboard shortcuts</h3><p><b>Tools:</b> B brush · E eraser · G fill · L line · R rectangle · Shift+R filled rectangle · O ellipse · Shift+O filled ellipse · M selection · I eyedropper. Ctrl/Cmd+Z undo, Ctrl/Cmd+Shift+Z or Ctrl/Cmd+Y redo, Ctrl/Cmd+C/V copy and paste. H/V toggle mirror; [ and ] change brush size. Hold Space and drag to pan.</p><p><b>Selection:</b> Drag to draw a marquee, drag inside it to move pixels, Delete to clear the selected pixels, Escape to remove the marquee. With a selection active, use arrow keys to nudge it one pixel; hold Shift to move ten pixels.</p><h3>Export notes</h3><ul><li><b>Java:</b> exports a resource-pack ZIP with pack metadata and edited texture paths.</li><li><b>Bedrock:</b> exports an MCPACK using the bundled texture atlas definitions. Some Java textures do not have a verified Bedrock mapping and are intentionally rejected.</li><li>Use <b>Export backup</b> for a portable copy of your editable projects. Pack exports are for Minecraft; backups are for restoring work in TextureForge.</li></ul><p class="muted">The texture library is fetched from Mojang’s Java asset index. First load needs an internet connection. Packs have not been verified in a live Minecraft installation by this build.</p></dialog>
@@ -1058,49 +1106,3 @@ $("installPack").onclick=async()=>{let p=current();if(!Object.keys(p.textures||{
 
 $("helpOpen").onclick=()=>$("helpDialog").showModal();$("helpClose").onclick=()=>$("helpDialog").close();$("settingsOpen").onclick=()=>{opts();$("settingsStatus").textContent="Settings are stored locally on this device.";$("settingsDialog").showModal()};$("settingsClose").onclick=()=>$("settingsDialog").close();$("settingsReset").onclick=()=>{$("defaultEdition").value="Java";$("defaultVersion").value="1.21.11";$("exportNaming").value="project";$("showWelcomeSetting").checked=true;$("confirmDestructive").checked=true;$("settingsStatus").textContent="Defaults restored. Save to apply them."};$("settingsSave").onclick=()=>{let prefs={...readPreferences(),edition:$("defaultEdition").value,version:$("defaultVersion").value,exportNaming:$("exportNaming").value,showWelcome:$("showWelcomeSetting").checked,confirmDestructive:$("confirmDestructive").checked};localStorage.setItem("textureforge.preferences.v1",JSON.stringify(prefs));if(prefs.showWelcome)localStorage.removeItem("textureforge.welcomeDismissed");else localStorage.setItem("textureforge.welcomeDismissed","1");$("welcomeGuide").hidden=!prefs.showWelcome;$("settingsStatus").textContent="Saved on this device.";$("settingsDialog").close();toast("Settings saved")};$("startFirstProject").onclick=$("emptyHomeStart").onclick=()=>$("new").click();$("dismissWelcome").onclick=()=>{$("welcomeGuide").hidden=true;let p=readPreferences();p.showWelcome=false;localStorage.setItem("textureforge.preferences.v1",JSON.stringify(p));localStorage.setItem("textureforge.welcomeDismissed","1")};opts();manifest();initStorage();
 </script></body></html>
-<style>
-/* TextureForge 0.4.0: flat black surfaces, sharp pixel edges and a single green accent. */
-:root{--bg:#090909;--panel:#141414;--panel2:#1d1d1d;--line:#393939;--line2:#626262;--muted:#aaa;--text:#f2f2f2;--green:#55FF55;--green2:#28b928;--amber:#e3b65b}
-body{background:#090909;color:#f2f2f2}
-button{border-radius:0;background:#1a1a1a;border-color:#494949}
-button:hover{background:#262626;border-color:#55FF55}
-button.primary{background:#55FF55;border-color:#55FF55;color:#080808}
-button.primary:hover{background:#7aff7a;border-color:#7aff7a;color:#080808}
-.top{background:#101010;border-bottom:3px solid #555;padding-left:22px;padding-right:22px}
-.brand{display:flex;align-items:center;min-width:0}
-.brand-wordmark{display:block;width:min(270px,28vw);height:42px;object-fit:contain;object-position:left center}
-.brand-mark{display:none;width:38px;height:38px;image-rendering:pixelated}
-@media(max-width:560px){.brand-wordmark{display:none}.brand-mark{display:block}}
-main{background:none}
-#home .empty-home,.card,.editor .side,.stage,.stagehead,.painttools,.right,.mc-panel{background:#111;border-color:#454545;border-radius:0;box-shadow:none}
-#home .empty-home{border:2px solid #555;border-left:4px solid #55FF55}
-#home .block-tile{background:#171717;border:2px solid #494949;border-radius:0}
-#home .block-tile:hover{border-color:#55FF55}
-#home .block-tile b,.stagehead b,.dialog-head h2{color:#55FF55}
-#home .pixel-block{border:2px solid #777;border-radius:0;box-shadow:3px 3px 0 #000}
-.card{border-width:2px}
-.card:hover{border-color:#55FF55}
-.editor{background:#090909}
-.editor .side{border-right:2px solid #555}
-.editor .right{border-left:2px solid #555}
-.stagehead{border-bottom:3px solid #555}
-.canvasarea{background-color:#101010}
-.preview{border:2px solid #777;outline:3px solid #292929;outline-offset:3px}
-.painttools{border-top:2px solid #555}
-.painttools button.active,.cat.active,.asset.active{border-color:#55FF55;color:#55FF55;background:#1b2b1b;box-shadow:inset 3px 0 #55FF55}
-.cat,.asset{border-radius:0}
-#settingsDialog,#helpDialog{background:#111;border:3px solid #666;border-radius:0;box-shadow:8px 8px 0 #000;padding:0}
-#settingsDialog .dialog-head,#helpDialog .dialog-head{background:#1b1b1b;border-bottom:3px solid #555;padding:14px 18px}
-#settingsDialog>label:not(.preference-check){margin:15px 18px;font-size:11px;color:#ddd}
-#settingsDialog>label:not(.preference-check) select,#settingsDialog select{background:#090909;border:2px solid #555;border-radius:0;color:#fff}
-#settingsDialog>p{margin:10px 18px;background:#191919;border-left:3px solid #55FF55;padding:9px;color:#bbb}
-#settingsDialog .settings-data{margin:18px;padding:14px;background:#191919;border:2px solid #555;border-left:4px solid #55FF55}
-#settingsDialog .settings-data h3{margin:0;color:#55FF55;font-size:13px}
-#settingsDialog .settings-data-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-#settingsDialog .preference-check{margin:12px 18px;padding:10px;background:#191919;border:1px solid #444}
-#settingsDialog .dialog-actions{padding:14px 18px;background:#101010;border-top:3px solid #555}
-#helpDialog ol,#helpDialog ul,#helpDialog h3,#helpDialog p{margin-left:20px;margin-right:20px}
-#helpDialog h3{color:#55FF55}
-#helpDialog li,#helpDialog p{line-height:1.75}
-@media(max-width:700px){.top{padding-left:12px;padding-right:12px}.brand-wordmark{width:230px}.editor .side{border-right:0;border-bottom:2px solid #555}.stagehead{border-bottom-width:2px}.settings-data-actions{grid-template-columns:1fr}}
-</style>
