@@ -744,3 +744,26 @@ test("phone editor toolbar uses responsive tool grids and keeps project settings
   assert.match(html, /@media\(max-width:390px\)[\s\S]*?\.editor \.painttools \.tool-group-drawing\{grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
   assert.match(html, /\.editor \.side\.right\{padding:12px\}/);
 });
+
+
+test("empty home prioritizes the bundled block showcase on desktop and hides project-only dashboard controls", () => {
+  assert.match(html, /id="emptyHome" aria-labelledby="emptyHomeTitle" hidden/);
+  assert.match(html, /id="dashStats"/);
+  assert.match(html, /\$\("welcomeGuide"\)\.hidden=!hasProjects\|\|!readPreferences\(\)\.showWelcome;\$\("emptyHome"\)\.hidden=hasProjects;\$\("dashStats"\)\.hidden=!hasProjects/);
+  assert.match(html, /#home \.empty-home\{display:grid;grid-template-columns:minmax\(250px,\.82fr\) minmax\(420px,1\.18fr\)/);
+  assert.match(html, /#home \.block-showcase\{grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+  assert.match(html, /#home \.empty-home\[hidden\],#home \.dash-stats\[hidden\]/);
+  assert.match(html, /#home \.project-toolbar\[hidden\]/);
+});
+
+test("backup, recovery and batch export actions live in Settings rather than the crowded global header", () => {
+  const header = html.slice(html.indexOf('<header class="top">'), html.indexOf("</header>"));
+  const settings = html.slice(html.indexOf('<dialog id="settingsDialog"'), html.indexOf("</dialog>", html.indexOf('<dialog id="settingsDialog"')));
+  for (const id of ["backupExport", "backupImport", "restoreRecovery", "exportAll"]) {
+    assert.doesNotMatch(header, new RegExp('id="' + id + '"'));
+    assert.match(settings, new RegExp('id="' + id + '"'));
+  }
+  assert.match(html, /\$\("exportAll"\)\.hidden=!projects\.length/);
+  assert.match(html, /\$\("backupExport"\)\.hidden=!projects\.length/);
+  assert.match(html, /\$\("restoreRecovery"\)\.hidden=!hasRecovery/);
+});
