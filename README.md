@@ -8,7 +8,9 @@ A Minecraft resource-pack editor built with Tauri 2, Rust, vanilla HTML/CSS/Java
 - Separate Java and Bedrock projects with independent texture edits.
 - Search projects by name, edition, version or description.
 - Sort by recently opened, recently updated, name or number of edited textures.
-- Duplicate projects, track recent opens, and import/export portable project backups.\n- Restore the local recovery copy if IndexedDB is empty or project data needs recovery.\n- Batch-export all projects into one ZIP containing separately validated Java `.zip` and Bedrock `.mcpack` files.
+- Duplicate projects, track recent opens, and import/export portable project backups.
+- Restore the local recovery copy if IndexedDB is empty or project data needs recovery.
+- Batch-export all projects into one ZIP containing separately validated Java `.zip` and Bedrock `.mcpack` files.
 - IndexedDB storage with the original localStorage project copy retained as a recovery fallback.
 
 ### Vanilla texture library
@@ -19,7 +21,8 @@ A Minecraft resource-pack editor built with Tauri 2, Rust, vanilla HTML/CSS/Java
 - Missing or unavailable thumbnails have a visible placeholder; the library does not silently substitute a different texture.
 
 ### Pixel editor
-- Brush, eraser, flood fill, line, rectangle, filled rectangle, ellipse outline, filled ellipse, rectangular marquee selection/move and eyedropper.\n- Drag a selection to move its pixels; Delete clears the selected area and Escape removes the marquee. Selection moves are undoable and remain inside the texture bounds.
+- Brush, eraser, flood fill, line, rectangle, filled rectangle, ellipse outline, filled ellipse, rectangular marquee selection/move and eyedropper.
+- Drag a selection to move its pixels; Delete clears the selected area and Escape removes the marquee. Selection moves are undoable and remain inside the texture bounds.
 - Undo/redo, grid, flip, rotate and horizontal/vertical mirrored drawing.
 - Exact colour replacement, transparent-edge outline and checker dither helper.
 - Zoom controls and wheel zoom; hold Space and drag or use the middle mouse button to pan.
