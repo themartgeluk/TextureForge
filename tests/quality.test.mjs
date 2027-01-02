@@ -593,3 +593,33 @@ test("selection can be nudged with arrow keys and shift for larger steps", () =>
   assert.match(handler, /selectionMoveOrigin/);
   assert.match(handler, /Math\.max\(0,Math\.min\(maxX/);
 });
+
+test("help dialog documents selection keyboard movement and Java/Bedrock export limits", () => {
+  const start = html.indexOf('<dialog id="helpDialog"');
+  const end = html.indexOf("</dialog>", start);
+  const help = html.slice(start, end);
+  assert.match(help, /arrow keys to nudge it one pixel/);
+  assert.match(help, /Shift to move ten pixels/);
+  assert.match(help, /Bedrock.*atlas definitions/);
+  assert.match(help, /Export backup/);
+  assert.match(help, /not been verified in a live Minecraft installation/);
+});
+
+test("settings persist welcome visibility and destructive-action confirmation", () => {
+  assert.match(html, /id="showWelcomeSetting" type="checkbox"/);
+  assert.match(html, /id="confirmDestructive" type="checkbox"/);
+  assert.match(html, /showWelcome:typeof p\.showWelcome==="boolean"\?p\.showWelcome/);
+  assert.match(html, /confirmDestructive:p\.confirmDestructive!==false/);
+  assert.match(html, /readPreferences\(\)\.confirmDestructive\|\|confirm\("Delete /);
+  assert.match(html, /readPreferences\(\)\.confirmDestructive&&!confirm\("Clear this texture/);
+  assert.match(html, /"textureforge\.preferences\.v1",JSON\.stringify\(prefs\)/);
+  assert.match(html, /settingsStatus.*role="status"/);
+});
+
+test("settings restore sensible Java 1.21.11 defaults and quick-start preference", () => {
+  assert.match(html, /defaultVersion.*value="1\.21\.11"/);
+  assert.match(html, /defaultEdition.*option>Java/);
+  assert.match(html, /showWelcomeSetting"\)\.checked=true/);
+  assert.match(html, /confirmDestructive"\)\.checked=true/);
+  assert.match(html, /welcomeGuide"\)\.hidden=!p\.showWelcome/);
+});
