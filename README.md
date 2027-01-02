@@ -1,4 +1,4 @@
-# TextureForge 0.3.0
+# TextureForge 0.4.0
 
 A Minecraft resource-pack editor built with Tauri 2, Rust, vanilla HTML/CSS/JavaScript and Vite. The interface uses a restrained Minecraft-inspired dark palette and keeps project data local.
 
@@ -108,4 +108,4 @@ Mojang's upstream repository states: "By downloading the files in this repositor
 
 ## Release
 
-See [CHANGELOG.md](CHANGELOG.md) for the 0.3.0 development changes.
+See [CHANGELOG.md](CHANGELOG.md) for the 0.4.0 release preparation changes.
