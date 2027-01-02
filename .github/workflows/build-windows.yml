@@ -61,6 +61,9 @@ jobs:
       - name: Run editor and export regression tests
         run: npm test
 
+      - name: Benchmark large texture library search
+        run: npm run bench
+
       - name: Generate app icons
         run: npm run tauri -- icon src-tauri/icons/icon.svg --output src-tauri/icons
 
