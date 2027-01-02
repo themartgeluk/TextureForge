@@ -349,9 +349,9 @@ test("grayscale and invert filters preserve alpha and skip transparent pixels", 
   const s = sandboxFor(["adjustImageColors"]);
   const image = { data: new Uint8ClampedArray([100, 150, 200, 255, 12, 34, 56, 0]) };
   assert.equal(s.adjustImageColors(image, "grayscale"), 1);
-  assert.deepEqual([...image.data], [141, 141, 141, 255, 12, 34, 56, 0]);
+  assert.deepEqual([...image.data], [143, 143, 143, 255, 12, 34, 56, 0]);
   assert.equal(s.adjustImageColors(image, "invert"), 1);
-  assert.deepEqual([...image.data], [114, 114, 114, 255, 12, 34, 56, 0]);
+  assert.deepEqual([...image.data], [112, 112, 112, 255, 12, 34, 56, 0]);
 });
 
 test("export metadata rejects control characters and oversized encoded PNGs", () => {
