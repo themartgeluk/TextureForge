@@ -714,3 +714,33 @@ test("pack export filenames sanitize unsafe characters and fall back for empty n
     assert.doesNotMatch(s.safePackFilename(name), /[\\/]/, "export filename must not contain path separators");
   }
 });
+
+test("recent project sorting is stable, non-mutating and supports opened, updated, name and edit-count order", () => {
+  const s = sandboxFor(["sortRecentProjects"]);
+  const items = [
+    { id: "a", name: "Oak", lastOpened: 10, updated: 40, textures: { a: "1" } },
+    { id: "b", name: "Birch", lastOpened: 30, updated: 20, textures: { a: "1", b: "2", c: "3" } },
+    { id: "c", name: "Stone", lastOpened: 20, updated: 50, textures: {} }
+  ];
+  assert.deepEqual([...s.sortRecentProjects(items, "recent")].map(p => p.id), ["b", "c", "a"]);
+  assert.deepEqual([...s.sortRecentProjects(items, "updated")].map(p => p.id), ["c", "a", "b"]);
+  assert.deepEqual([...s.sortRecentProjects(items, "name")].map(p => p.id), ["b", "a", "c"]);
+  assert.deepEqual([...s.sortRecentProjects(items, "textures")].map(p => p.id), ["b", "a", "c"]);
+  assert.deepEqual(items.map(p => p.id), ["a", "b", "c"], "sorting must not mutate the source project list");
+});
+
+test("recent cards expose sorting, custom texture mosaics and original bundled fallbacks", () => {
+  assert.match(html, /id="recentSort" aria-label="Sort recent projects"/);
+  assert.match(html, /class="recent-mosaic" aria-label="Edited texture previews"/);
+  assert.match(html, /class="recent-mosaic" aria-label="Original block previews"/);
+  for (const asset of ["grass-block.svg", "stone.svg", "oak-planks.svg", "diamond-ore.svg", "sand.svg", "bricks.svg", "lapis-ore.svg", "spruce-planks.svg"]) {
+    assert.ok(html.includes("/src/assets/previews/" + asset), "missing preview reference " + asset);
+  }
+  assert.match(html, /\$\("recentSort"\)\.onchange=render/);
+});
+
+test("phone editor toolbar uses responsive tool grids and keeps project settings reachable", () => {
+  assert.match(html, /@media\(max-width:620px\)[\s\S]*?\.editor \.painttools \.tool-group-drawing\{display:grid;grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
+  assert.match(html, /@media\(max-width:390px\)[\s\S]*?\.editor \.painttools \.tool-group-drawing\{grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+  assert.match(html, /\.editor \.side\.right\{padding:12px\}/);
+});
