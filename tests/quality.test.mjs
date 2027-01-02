@@ -610,8 +610,8 @@ test("settings persist welcome visibility and destructive-action confirmation", 
   assert.match(html, /id="confirmDestructive" type="checkbox"/);
   assert.match(html, /showWelcome:typeof p\.showWelcome==="boolean"\?p\.showWelcome/);
   assert.match(html, /confirmDestructive:p\.confirmDestructive!==false/);
-  assert.match(html, /readPreferences\(\)\.confirmDestructive\|\|confirm\("Delete /);
-  assert.match(html, /readPreferences\(\)\.confirmDestructive&&!confirm\("Clear this texture/);
+  assert.match(html, /readPreferences\(\)\.confirmDestructive\|\|await customConfirm\("Delete /);
+  assert.match(html, /readPreferences\(\)\.confirmDestructive&&!await customConfirm\("Clear this texture/);
   assert.match(html, /"textureforge\.preferences\.v1",JSON\.stringify\(prefs\)/);
   assert.match(html, /settingsStatus.*role="status"/);
 });
@@ -838,10 +838,10 @@ test("project home explicitly distinguishes empty, one-project and many-project 
 });
 
 test("dialogs and Minecraft panel remain usable on narrow phone viewports", () => {
-  assert.match(html, /@media\(max-width:760px\)[\s\S]*?dialog\{width:calc\(100vw - 18px\)/);
+  assert.match(html, /@media\(max-width:760px\)[\s\S]*?\.mc-panel\{position:fixed;inset:68px 9px auto/);
   assert.match(html, /@media\(max-width:760px\)[\s\S]*?\.mc-panel\{position:fixed;inset:68px 9px auto/);
   assert.match(html, /@media\(max-width:420px\)[\s\S]*?\.settings-data-actions\{grid-template-columns:1fr\}/);
-  assert.match(html, /dialog \.dialog-actions\{position:sticky/);
+  assert.match(html, /\.tf-modal \.dialog-actions\{border:/);
 });
 
 
@@ -872,4 +872,39 @@ test("final release design sweep retains the black, green and Monocraft visual s
   assert.match(html, /font-family:"Monocraft"/);
   assert.match(html, /button\.primary,\.texture-actions #export\{background:#55FF55/);
   assert.match(html, /\.card:hover,\.block-tile:hover\{border-color:#55FF55;transform:none/);
+});
+
+test("all select controls use custom Minecraft listbox popups and preserve native value state", () => {
+  assert.doesNotMatch(html, /<select(?![^>]*class="tf-native-select")[^>]*>/);
+  assert.match(html, /function initCustomSelects\(\)/);
+  assert.match(html, /role","combobox"/);
+  assert.match(html, /role","listbox"/);
+  assert.match(html, /tf-select-option/);
+  assert.match(html, /new MutationObserver\(\(\)=>syncCustomSelect/);
+});
+test("help and settings use custom modal surfaces rather than native dialog elements", () => {
+  assert.doesNotMatch(html, /<dialog\b|\.showModal\s*\(/);
+  assert.match(html, /class="tf-modal" id="helpDialog" role="dialog" aria-modal="true"/);
+  assert.match(html, /class="tf-modal" id="settingsDialog" role="dialog" aria-modal="true"/);
+  assert.match(html, /function openPopup\(id\)/);
+  assert.match(html, /function closePopup\(id\)/);
+});
+test("confirmations and text prompts never invoke browser-native confirm or prompt", () => {
+  assert.doesNotMatch(html, /\b(?:window\.)?confirm\s*\(|\b(?:window\.)?prompt\s*\(/);
+  assert.match(html, /function customConfirm\(message/);
+  assert.match(html, /function customPrompt\(message/);
+  assert.match(html, /await customConfirm\(/);
+  assert.match(html, /await customPrompt\(/);
+});
+test("brush colour uses the custom Minecraft palette and hex editor, not the native colour chooser", () => {
+  assert.match(html, /id="paintColor" type="hidden"/);
+  assert.match(html, /id="paintColorPopup"/);
+  assert.match(html, /id="paintColorGrid"/);
+  assert.match(html, /id="paintColorHex"/);
+  assert.doesNotMatch(html, /id="paintColor" type="color"/);
+});
+test("native title tooltips are migrated to the custom tooltip surface", () => {
+  assert.match(html, /function initCustomTooltips\(\)/);
+  assert.match(html, /el\.removeAttribute\("title"\)/);
+  assert.match(html, /id="tfTooltip"/);
 });
