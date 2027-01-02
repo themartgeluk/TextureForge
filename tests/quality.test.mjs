@@ -447,7 +447,7 @@ test("local recovery restore is available and does not silently replace current 
   assert.match(html, /id="restoreRecovery"/);
   assert.match(html, /Restore \"\+recovered\.length/);
   assert.match(html, /Current projects will be replaced/);
-  assert.match(html, /else if\(projects\.length\)\{await writeDatabase/);
+  assert.match(html, /if\(!saved\.length&&projects\.length\)await writeDatabase\(projectDb,"projects",projects\)/);
 });
 test("pack metadata rejects control characters in names and descriptions", () => {
   const s = sandboxFor(["validatePackProject"]);
@@ -476,4 +476,94 @@ test("undo and redo clear stale selection overlays after restoring canvas snapsh
   const start = html.indexOf("function drawSnapshot(");
   const end = html.indexOf("function storeCanvas(", start);
   assert.match(html.slice(start, end), /clearSelection\(\)/);
+});
+
+test("project storage normalization migrates legacy arrays and older project shapes", () => {
+  const s = sandboxFor(["normalizeProjectCollection"]);
+  const png = makePngDataUrl();
+  const normalized = s.normalizeProjectCollection([
+    { id: "legacy-1", name: "  Old pack  ", edition: "Bedrock", textures: { "minecraft/textures/block/stone.png": png }, created: 12 },
+    { name: "", edition: "unknown", version: "", description: 9, textures: [] },
+    null,
+    { id: "legacy-1", name: "duplicate", textures: {} }
+  ]);
+  assert.equal(normalized.length, 2);
+  assert.equal(normalized[0].name, "Old pack");
+  assert.equal(normalized[0].edition, "Bedrock");
+  assert.equal(normalized[0].version, "1.21.11");
+  assert.equal(normalized[0].textures["minecraft/textures/block/stone.png"], png);
+  assert.equal(normalized[1].name, "Untitled Pack");
+  assert.equal(normalized[1].edition, "Java");
+  assert.deepEqual(Object.keys(normalized[1].textures), []);
+  assert.equal(s.normalizeProjectCollection({ projects: [{ id: "wrapped", name: "Wrapped", textures: {} }] }).length, 1);
+});
+
+test("project storage normalization safely handles corrupt and partial data", () => {
+  const s = sandboxFor(["normalizeProjectCollection"]);
+  assert.equal(s.normalizeProjectCollection(null).length, 0);
+  assert.equal(s.normalizeProjectCollection("not stored data").length, 0);
+  assert.equal(Object.keys(s.normalizeProjectCollection([{ id: "bad", textures: { "x": 42, "y": "not-a-png" } }])[0].textures).length, 0);
+  assert.equal(s.normalizeProjectCollection([{ id: "ok", name: "Good", textures: {} }])[0].id, "ok");
+});
+
+test("IndexedDB writes resolve only after transaction completion and reject aborts", async () => {
+  const s = sandboxFor(["writeDatabase"]);
+  let complete;
+  const store = { put: (value, key) => { assert.equal(key, "projects"); assert.equal(value.length, 1); } };
+  const db = { transaction: (name, mode) => {
+    assert.equal(name, "state"); assert.equal(mode, "readwrite");
+    const tx = { objectStore: () => store, oncomplete: null, onerror: null, onabort: null };
+    complete = () => tx.oncomplete();
+    return tx;
+  }};
+  let settled = false;
+  const pending = s.writeDatabase(db, "projects", [{}]).then(() => { settled = true; });
+  await Promise.resolve();
+  assert.equal(settled, false);
+  complete();
+  await pending;
+  assert.equal(settled, true);
+  let abort;
+  const failedDb = { transaction: () => {
+    const tx = { objectStore: () => ({ put() {} }), oncomplete: null, onerror: null, onabort: null, error: new Error("QuotaExceededError") };
+    abort = () => tx.onabort();
+    return tx;
+  }};
+  const failed = s.writeDatabase(failedDb, "projects", []);
+  await Promise.resolve();
+  const rejected = assert.rejects(failed, /QuotaExceededError/);
+  abort();
+  await rejected;
+});
+test("storage save failures have a persistent accessible warning surface", () => {
+  assert.match(html, /id="storageNotice" class="storage-notice" hidden role="status"/);
+  assert.match(html, /setStorageNotice\("Project save failed/);
+  assert.match(html, /data-state="error"/);
+  assert.match(html, /await writeDatabase\(projectDb,"projects",snapshot\)/);
+  assert.match(html, /storageWriteQueue=storageWriteQueue\.then\(async\(\)=>/);
+});
+
+test("project save and load round-trip preserves normalized project data", async () => {
+  const s = sandboxFor(["writeDatabase", "readDatabase", "normalizeProjectCollection"]);
+  const values = new Map(), db = {
+    transaction: () => {
+      const tx = {
+        objectStore: () => ({
+          put: (value, key) => values.set(key, structuredClone(value)),
+          get: key => {
+            const request = { result: undefined, onsuccess: null, onerror: null };
+            queueMicrotask(() => { request.result = structuredClone(values.get(key)); request.onsuccess?.(); });
+            return request;
+          }
+        }),
+        oncomplete: null, onerror: null, onabort: null
+      };
+      queueMicrotask(() => tx.oncomplete?.());
+      return tx;
+    }
+  };
+  const original = [{ id: "round-trip", name: "Round trip", edition: "Java", version: "1.21.11", description: "Storage test", textures: { "minecraft/textures/block/stone.png": makePngDataUrl() }, created: 123 }];
+  await s.writeDatabase(db, "projects", original);
+  const loaded = await s.readDatabase(db, "projects");
+  assert.equal(JSON.stringify(s.normalizeProjectCollection(loaded)), JSON.stringify(s.normalizeProjectCollection(original)));
 });
