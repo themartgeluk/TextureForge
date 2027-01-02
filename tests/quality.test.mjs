@@ -842,3 +842,33 @@ test("dialogs and Minecraft panel remain usable on narrow phone viewports", () =
   assert.match(html, /@media\(max-width:420px\)[\s\S]*?\.settings-data-actions\{grid-template-columns:1fr\}/);
   assert.match(html, /dialog \.dialog-actions\{position:sticky/);
 });
+
+
+test("0.4.0 README documents real screenshot coverage without inventing image assets", () => {
+  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
+  assert.match(readme, /^# TextureForge 0\.4\.0/m);
+  assert.match(readme, /^## Screenshots$/m);
+  assert.match(readme, /Home:/);
+  assert.match(readme, /Editor:/);
+  assert.match(readme, /Dialogs:/);
+  assert.match(readme, /Responsive layout:/);
+  assert.match(readme, /no captured application screenshots committed/);
+});
+
+test("0.4.0 changelog accurately describes the shipped interface and verification limits", () => {
+  const changelog = readFileSync(new URL("../CHANGELOG.md", import.meta.url), "utf8");
+  assert.match(changelog, /^## 0\.4\.0 — Minecraft workspace and release polish/m);
+  assert.match(changelog, /single-project and multi-project home states/);
+  assert.match(changelog, /Minecraft integration panel/);
+  assert.match(changelog, /Windows installer build and upload/);
+  assert.match(changelog, /still require real-device verification/);
+  assert.doesNotMatch(changelog.slice(0, changelog.indexOf("## 0.3.0")), /horizontal wordmark/);
+});
+
+test("final release design sweep retains the black, green and Monocraft visual system", () => {
+  assert.match(html, /0\.4\.0 release sweep: consistent Minecraft-black surfaces/);
+  assert.match(html, /--green:#55FF55/);
+  assert.match(html, /font-family:"Monocraft"/);
+  assert.match(html, /button\.primary,\.texture-actions #export\{background:#55FF55/);
+  assert.match(html, /\.card:hover,\.block-tile:hover\{border-color:#55FF55;transform:none/);
+});
