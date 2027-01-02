@@ -308,3 +308,37 @@ test("project search supports edition and version as well as project name", () =
   assert.match(html, /projectSearch/);
   assert.match(html, /projectSort/);
 });
+
+test("shape renderer supports inclusive filled rectangles and ellipse outlines", () => {
+  const calls = [];
+  const ctx = { strokeRect: (...a) => calls.push(["strokeRect", ...a]), fillRect: (...a) => calls.push(["fillRect", ...a]), beginPath: () => calls.push(["beginPath"]), ellipse: (...a) => calls.push(["ellipse", ...a]), stroke: () => calls.push(["stroke"]) };
+  const s = sandboxFor(["drawMirroredShape"], {
+    canvas: () => ({ getContext: () => ctx, width: 8, height: 8 }),
+    mirrorTransforms: () => [{ x: 0, y: 0 }],
+    applyMirror: p => p,
+    $: id => ({ value: id === "paintColor" ? "#7fb34d" : "1" })
+  });
+  s.drawMirroredShape({x:1,y:2},{x:4,y:5},"rectFill");
+  assert.deepEqual(calls.find(x=>x[0]==="fillRect"),["fillRect",1,2,4,4]);
+  calls.length=0;
+  s.drawMirroredShape({x:1,y:2},{x:4,y:5},"ellipse");
+  assert.ok(calls.some(x=>x[0]==="ellipse"&&x[1]===3&&x[2]===4&&x[3]===2&&x[4]===2));
+});
+
+test("Bedrock export validation reports unmapped textures clearly", () => {
+  const s = sandboxFor(["validatePackProject"], { bedrockTextureInfo: () => null });
+  const png = makePngDataUrl();
+  assert.throws(() => s.validatePackProject({name:"Bedrock",description:"",edition:"Bedrock",version:"1.21.11",textures:{"minecraft/textures/block/unknown.png":png}}), /Unsupported Bedrock texture mapping/);
+});
+
+test("PNG validator rejects invalid IHDR compression settings", () => {
+  const png = makePngDataUrl();
+  const bytes = Buffer.from(png.split(",")[1], "base64");
+  bytes[26] = 1;
+  const crc32 = (data) => { let crc=0xffffffff; for(const byte of data){crc^=byte;for(let bit=0;bit<8;bit++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)} return (crc^0xffffffff)>>>0; };
+  const crc = crc32(bytes.subarray(12, 29));
+  bytes.writeUInt32BE(crc,29);
+  const bad = "data:image/png;base64,"+bytes.toString("base64");
+  const s = sandboxFor(["pngCrc32","validatePngData"]);
+  assert.throws(() => s.validatePngData(bad,"bad IHDR"), /colour format|compression settings/);
+});
