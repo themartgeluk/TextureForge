@@ -366,3 +366,65 @@ test("export destination validation rejects unsafe Bedrock atlas paths", () => {
     textures: { "minecraft/textures/block/stone.png": makePngDataUrl() }
   }), /Unsafe export destination/);
 });
+
+test("editor shortcut reference documents all supported tool and history bindings", () => {
+  assert.match(html, /Shift\+R filled rectangle/);
+  assert.match(html, /Shift\+O filled ellipse/);
+  assert.match(html, /Ctrl\/Cmd\+Shift\+Z or Ctrl\/Cmd\+Y redo/);
+  assert.match(html, /Hold Space and drag to pan/);
+});
+test("filled shapes are reachable from keyboard shortcuts", () => {
+  const script = html.slice(html.indexOf('<script type="module">') + 22, html.lastIndexOf("</script>"));
+  assert.match(script, /"shift\+r":"rectFill"/);
+  assert.match(script, /"shift\+o":"ellipseFill"/);
+  assert.match(script, /let toolKey=e\.shiftKey\?"shift\+"\+k:k/);
+});
+test("active drawing tool exposes its selected state to assistive technology", () => {
+  const start = html.indexOf("function setTool(");
+  const end = html.indexOf("function showSelected(", start);
+  assert.notEqual(start, -1);
+  assert.match(html.slice(start, end), /setAttribute\("aria-pressed",String\(active\)\)/);
+});
+test("recent colour swatches have descriptive accessible names", () => {
+  assert.match(html, /aria-label="Set brush colour to /);
+});
+
+test("editor controls publish their keyboard shortcuts through aria-keyshortcuts", () => {
+  for (const [tool, key] of Object.entries({brush:"B",eraser:"E",fill:"G",line:"L",rect:"R",rectFill:"Shift+R",ellipse:"O",ellipseFill:"Shift+O",picker:"I"})) {
+    assert.match(html, new RegExp('data-tool="' + tool + '" aria-keyshortcuts="' + key.replace("+","\\+") + '"'));
+  }
+  assert.match(html, /id="undoPaint" aria-keyshortcuts="Control\+Z Meta\+Z"/);
+  assert.match(html, /id="redoPaint" aria-keyshortcuts="Control\+Shift\+Z Meta\+Shift\+Z Control\+Y Meta\+Y"/);
+});
+test("drawing tool selected state is initialized for the default brush", () => {
+  const brush = html.match(/<button data-tool="brush"[^>]*>/)?.[0] || "";
+  assert.match(brush, /aria-pressed="true"/);
+  const start = html.indexOf("function setTool(");
+  const end = html.indexOf("function showSelected(", start);
+  assert.match(html.slice(start, end), /setAttribute\("aria-pressed",String\(active\)\)/);
+});
+
+test("every drawing tool exposes its current pressed state", () => {
+  const toolbar = html.slice(html.indexOf('<div class="painttools">'), html.indexOf("</div></section>", html.indexOf('<div class="painttools">')));
+  assert.equal((toolbar.match(/data-tool=/g) || []).length, 9);
+  assert.equal((toolbar.match(/data-tool="[^"]+"[^>]*aria-pressed=/g) || []).length, 9);
+  const brush = toolbar.match(/<button data-tool="brush"[^>]*>/)?.[0] || "";
+  assert.match(brush, /aria-pressed="true"/);
+  assert.match(toolbar, /data-tool="ellipseFill" aria-keyshortcuts="Shift\+O" aria-pressed="false"/);
+});
+
+test("grayscale and invert filters preserve alpha and skip transparent pixels", () => {
+  const s = sandboxFor(["adjustImageColors"]);
+  const image = { data: new Uint8ClampedArray([100, 150, 200, 255, 12, 34, 56, 0]) };
+  assert.equal(s.adjustImageColors(image, "grayscale"), 1);
+  assert.deepEqual([...image.data], [143, 143, 143, 255, 12, 34, 56, 0]);
+  assert.equal(s.adjustImageColors(image, "invert"), 1);
+  assert.deepEqual([...image.data], [112, 112, 112, 255, 12, 34, 56, 0]);
+});
+test("pixel filter buttons are visible and wired to their image transform", () => {
+  for (const id of ["grayscalePixels", "invertPixels"]) {
+    assert.match(html, new RegExp('id="' + id + '"'));
+    assert.ok(html.includes('$(id).onclick='));
+  }
+  assert.match(html, /adjustImageColors\(im,mode\)/);
+});
