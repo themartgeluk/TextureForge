@@ -447,7 +447,7 @@ test("local recovery restore is available and does not silently replace current 
   assert.match(html, /id="restoreRecovery"/);
   assert.match(html, /Restore \"\+recovered\.length/);
   assert.match(html, /Current projects will be replaced/);
-  assert.match(html, /else if\(projects\.length\)\{await writeDatabase/);
+  assert.match(html, /if\(!saved\.length&&projects\.length\)await writeDatabase\(projectDb,"projects",projects\)/);
 });
 test("pack metadata rejects control characters in names and descriptions", () => {
   const s = sandboxFor(["validatePackProject"]);
