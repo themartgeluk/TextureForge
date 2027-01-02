@@ -170,3 +170,57 @@ test("editor rotate transform swaps canvas dimensions and saves", () => {
   assert.equal(original.height, 2);
   assert.ok(calls.some(x => x[0] === "save"));
 });
+
+test("texture categories cover common vanilla library paths", () => {
+  const s = sandboxFor(["groupOf"]);
+  const cases = [
+    ["minecraft/textures/block/stone.png", "Blocks"],
+    ["minecraft/textures/item/iron_ingot.png", "Items"],
+    ["minecraft/textures/entity/zombie/zombie.png", "Entities"],
+    ["minecraft/textures/environment/rain.png", "Environment"],
+    ["minecraft/textures/gui/widgets.png", "GUI"],
+    ["minecraft/textures/particle/flame.png", "Particles"],
+    ["minecraft/textures/misc/enchanted_item_glint.png", "Miscellaneous"]
+  ];
+  for (const [path, expected] of cases) assert.equal(s.groupOf(path), expected, path);
+});
+
+test("project defaults and onboarding controls have matching dialog markup", () => {
+  for (const id of ["helpDialog", "settingsDialog", "helpOpen", "settingsOpen", "defaultEdition", "defaultVersion", "exportNaming", "dismissWelcome"]) {
+    assert.match(html, new RegExp('id="' + id + '"'), "missing UI element " + id);
+  }
+  assert.match(html, /textureforge\.preferences\.v1/);
+  assert.match(html, /textureforge\.welcomeDismissed/);
+  assert.match(html, /prefers-reduced-motion/);
+});
+
+test("editor flip transform preserves dimensions and saves", () => {
+  const calls = [];
+  const original = {
+    width: 4, height: 2,
+    getContext: () => ({ drawImage: (...args) => calls.push(["original", ...args]) })
+  };
+  const temp = {
+    width: 0, height: 0,
+    getContext: () => ({ translate: (...args) => calls.push(["translate", ...args]), scale: (...args) => calls.push(["scale", ...args]), drawImage: (...args) => calls.push(["temp", ...args]) })
+  };
+  const s = sandboxFor(["transformCanvas"], {
+    canvas: () => original,
+    document: { createElement: () => temp },
+    selected: "minecraft/textures/block/stone.png",
+    snapshot: () => calls.push(["snapshot"]),
+    storeCanvas: () => calls.push(["save"]),
+    $: () => ({ textContent: "" })
+  });
+  s.transformCanvas("flipH");
+  assert.equal(original.width, 4);
+  assert.equal(original.height, 2);
+  assert.ok(calls.some(x => x[0] === "scale" && x[1] === -1));
+  assert.ok(calls.some(x => x[0] === "save"));
+});
+
+test("library grouping cache is populated before first render", () => {
+  assert.match(html, /assetGroups\[path\]=groupOf\(path\)/);
+  assert.match(html, /assetGroupCounts\[group\]=\(assetGroupCounts\[group\]\|\|0\)\+1/);
+  assert.match(html, /\(assetGroups\[a\]\|\|groupOf\(a\)\)===category/);
+});
