@@ -402,3 +402,11 @@ test("drawing tool selected state is initialized for the default brush", () => {
   const end = html.indexOf("function showSelected(", start);
   assert.match(html.slice(start, end), /setAttribute\("aria-pressed",String\(active\)\)/);
 });
+
+test("every drawing tool exposes its current pressed state", () => {
+  const toolbar = html.slice(html.indexOf('<div class="painttools">'), html.indexOf("</div></section>", html.indexOf('<div class="painttools">')));
+  assert.equal((toolbar.match(/data-tool=/g) || []).length, 9);
+  assert.equal((toolbar.match(/aria-pressed=/g) || []).length, 9);
+  assert.match(toolbar, /data-tool="brush" class="active" aria-keyshortcuts="B" aria-pressed="true"/);
+  assert.match(toolbar, /data-tool="ellipseFill" aria-keyshortcuts="Shift\+O" aria-pressed="false"/);
+});
