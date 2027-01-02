@@ -662,6 +662,6 @@ test("texture library search announces updated result counts to assistive techno
 });
 
 test("keyboard focus remains visible across controls and motion respects reduced-motion preferences", () => {
-  assert.match(html, /button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible\\{outline:3px solid #d5ff9b;outline-offset:3px\\}/);
-  assert.match(html, /@media\\(prefers-reduced-motion:reduce\\)\\{[^}]*animation-duration:\.01ms!important;animation-iteration-count:1!important;transition-duration:\.01ms!important/);
+  assert.match(html, /button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible\{outline:3px solid #d5ff9b;outline-offset:3px\}/);
+  assert.match(html, /@media\(prefers-reduced-motion:reduce\)\{[^}]*animation-duration:\.01ms!important;animation-iteration-count:1!important;transition-duration:\.01ms!important/);
 });
