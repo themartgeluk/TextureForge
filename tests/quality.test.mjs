@@ -807,7 +807,8 @@ test("square TF artwork is the only brand mark across header, favicon and Tauri"
   assert.doesNotMatch(html, /textureforge-wordmark|brand-wordmark/);
   assert.match(logo, /#ffdc22/i);
   assert.match(logo, /#2699f5/i);
-  assert.match(logo, /#000000/i);
+  assert.doesNotMatch(logo, /<rect[^>]+(?:fill="#000000"|fill="black")/i, "transparent logo must not add an opaque black background");
+  assert.doesNotMatch(logo, /<rect[^>]+width="1170"[^>]+height="1170"/i, "logo canvas must remain transparent");
 });
 
  
