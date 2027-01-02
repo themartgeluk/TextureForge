@@ -43,7 +43,7 @@ function extractFunction(name) {
 }
 
 function sandboxFor(functionNames, extras = {}) {
-  const sandbox = { atob, Uint8Array, Uint32Array, Set, Error, console, ...extras };
+  const sandbox = { atob, Uint8Array, Uint32Array, Set, Error, console, structuredClone, ...extras };
   vm.createContext(sandbox);
   vm.runInContext(functionNames.map(extractFunction).join("\n"), sandbox);
   return sandbox;
