@@ -665,3 +665,38 @@ test("keyboard focus remains visible across controls and motion respects reduced
   assert.match(html, /button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible\{outline:3px solid #d5ff9b;outline-offset:3px\}/);
   assert.match(html, /@media\(prefers-reduced-motion:reduce\)\{[^}]*animation-duration:\.01ms!important;animation-iteration-count:1!important;transition-duration:\.01ms!important/);
 });
+
+
+test("preference reader restores defaults, normalizes saved values and tolerates corrupt storage", () => {
+  const values = new Map();
+  const storage = {
+    getItem: key => values.has(key) ? values.get(key) : null,
+    setItem: (key, value) => values.set(key, String(value))
+  };
+  const s = sandboxFor(["readPreferences"], { localStorage: storage });
+  assert.deepEqual(JSON.parse(JSON.stringify(s.readPreferences())), {
+    edition: "Java", version: "1.21.11", exportNaming: "project",
+    showWelcome: true, confirmDestructive: true
+  });
+  values.set("textureforge.preferences.v1", JSON.stringify({
+    edition: "Bedrock", version: "1.21.11", exportNaming: "project-version",
+    showWelcome: false, confirmDestructive: false
+  }));
+  assert.deepEqual(JSON.parse(JSON.stringify(s.readPreferences())), {
+    edition: "Bedrock", version: "1.21.11", exportNaming: "project-version",
+    showWelcome: false, confirmDestructive: false
+  });
+  values.set("textureforge.preferences.v1", "{invalid json");
+  assert.deepEqual(JSON.parse(JSON.stringify(s.readPreferences())), {
+    edition: "Java", version: "1.21.11", exportNaming: "project",
+    showWelcome: true, confirmDestructive: true
+  });
+  values.set("textureforge.preferences.v1", JSON.stringify({
+    edition: "unknown", version: 42, exportNaming: "unknown",
+    showWelcome: "false", confirmDestructive: 0
+  }));
+  assert.deepEqual(JSON.parse(JSON.stringify(s.readPreferences())), {
+    edition: "Java", version: "1.21.11", exportNaming: "project",
+    showWelcome: true, confirmDestructive: true
+  });
+});
