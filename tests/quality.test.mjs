@@ -500,9 +500,9 @@ test("project storage normalization migrates legacy arrays and older project sha
 
 test("project storage normalization safely handles corrupt and partial data", () => {
   const s = sandboxFor(["normalizeProjectCollection"]);
-  assert.deepEqual(s.normalizeProjectCollection(null), []);
-  assert.deepEqual(s.normalizeProjectCollection("not stored data"), []);
-  assert.deepEqual(s.normalizeProjectCollection([{ id: "bad", textures: { "x": 42, "y": "not-a-png" } }])[0].textures, {});
+  assert.equal(s.normalizeProjectCollection(null).length, 0);
+  assert.equal(s.normalizeProjectCollection("not stored data").length, 0);
+  assert.equal(Object.keys(s.normalizeProjectCollection([{ id: "bad", textures: { "x": 42, "y": "not-a-png" } }])[0].textures).length, 0);
   assert.equal(s.normalizeProjectCollection([{ id: "ok", name: "Good", textures: {} }])[0].id, "ok");
 });
 
