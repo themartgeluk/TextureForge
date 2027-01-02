@@ -789,6 +789,15 @@ test("0.4.0 release metadata stays aligned across npm, Tauri and Cargo", () => {
 });
 
 
+test("editor workspace has clear toolbar tiers, framed canvas, inventory slots and grouped settings", () => {
+  assert.match(html, /\.editor \.painttools \.tool-group\{display:flex;align-content:flex-start/);
+  assert.match(html, /\.editor \.canvasarea:before\{content:"";position:absolute;inset:14px;border:2px dashed/);
+  assert.match(html, /\.editor \.side\.left \.asset\{display:flex;flex-direction:column/);
+  assert.match(html, /\.editor>\.side\.right label\{display:block;width:100%;margin:0;padding:10px 8px/);
+  assert.match(html, /@media\(max-width:760px\)[\s\S]*?\.editor \.painttools\{grid-template-columns:1fr 1fr/);
+  assert.match(html, /@media\(max-width:420px\)[\s\S]*?\.editor \.painttools\{grid-template-columns:1fr/);
+});
+
 test("square TF artwork is the only brand mark across header, favicon and Tauri", () => {
   const logo = readFileSync(new URL("../src/assets/branding/textureforge-mark.svg", import.meta.url), "utf8");
   const nativeLogo = readFileSync(new URL("../src-tauri/icons/icon.svg", import.meta.url), "utf8");
