@@ -767,3 +767,22 @@ test("backup, recovery and batch export actions live in Settings rather than the
   assert.match(html, /\$\("backupExport"\)\.hidden=!projects\.length/);
   assert.match(html, /\$\("restoreRecovery"\)\.hidden=!hasRecovery/);
 });
+
+
+test("0.4.0 branding assets are wired as independent responsive header slots", () => {
+  assert.match(html, /class="brand-wordmark" src="\.\/src\/assets\/branding\/textureforge-wordmark\.svg"/);
+  assert.match(html, /class="brand-mark" src="\.\/src\/assets\/branding\/textureforge-mark\.svg"/);
+  assert.match(html, /@media\(max-width:560px\)\{\.brand-wordmark\{display:none\}\.brand-mark\{display:block\}\}/);
+});
+
+test("0.4.0 release metadata stays aligned across npm, Tauri and Cargo", () => {
+  const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  const tauri = JSON.parse(readFileSync(new URL("../src-tauri/tauri.conf.json", import.meta.url), "utf8"));
+  const cargo = readFileSync(new URL("../src-tauri/Cargo.toml", import.meta.url), "utf8");
+  const lock = JSON.parse(readFileSync(new URL("../package-lock.json", import.meta.url), "utf8"));
+  assert.equal(pkg.version, "0.4.0");
+  assert.equal(tauri.version, pkg.version);
+  assert.match(cargo, new RegExp('version = "' + pkg.version + '"'));
+  assert.equal(lock.version, pkg.version);
+  assert.equal(lock.packages[""].version, pkg.version);
+});
