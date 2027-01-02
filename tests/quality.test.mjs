@@ -769,10 +769,10 @@ test("backup, recovery and batch export actions live in Settings rather than the
 });
 
 
-test("0.4.0 branding assets are wired as independent responsive header slots", () => {
-  assert.match(html, /class="brand-wordmark" src="\.\/src\/assets\/branding\/textureforge-wordmark\.svg"/);
-  assert.match(html, /class="brand-mark" src="\.\/src\/assets\/branding\/textureforge-mark\.svg"/);
-  assert.match(html, /@media\(max-width:560px\)\{\.brand-wordmark\{display:none\}\.brand-mark\{display:block\}\}/);
+test("square TF branding uses one responsive mark in the header", () => {
+  assert.match(html, /class="brand-mark"[^>]+textureforge-mark\.svg/);
+  assert.match(html, /rel="icon"[^>]+textureforge-mark\.svg/);
+  assert.doesNotMatch(html, /textureforge-wordmark|brand-wordmark/);
 });
 
 test("0.4.0 release metadata stays aligned across npm, Tauri and Cargo", () => {
