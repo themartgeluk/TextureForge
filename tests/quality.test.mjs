@@ -595,8 +595,8 @@ test("selection can be nudged with arrow keys and shift for larger steps", () =>
 });
 
 test("help dialog documents selection keyboard movement and Java/Bedrock export limits", () => {
-  const start = html.indexOf('<dialog id="helpDialog"');
-  const end = html.indexOf("</dialog>", start);
+  const start = html.indexOf('<section class="tf-modal" id="helpDialog"');
+  const end = html.indexOf('<section class="tf-modal" id="settingsDialog"', start);
   const help = html.slice(start, end);
   assert.match(help, /arrow keys to nudge it one pixel/);
   assert.match(help, /Shift to move ten pixels/);
@@ -758,7 +758,8 @@ test("empty home prioritizes the bundled block showcase on desktop and hides pro
 
 test("backup, recovery and batch export actions live in Settings rather than the crowded global header", () => {
   const header = html.slice(html.indexOf('<header class="top">'), html.indexOf("</header>"));
-  const settings = html.slice(html.indexOf('<dialog id="settingsDialog"'), html.indexOf("</dialog>", html.indexOf('<dialog id="settingsDialog"')));
+  const settingsStart = html.indexOf('<section class="tf-modal" id="settingsDialog"');
+  const settings = html.slice(settingsStart, html.indexOf('<section class="mc-panel"', settingsStart));
   for (const id of ["backupExport", "backupImport", "restoreRecovery", "exportAll"]) {
     assert.doesNotMatch(header, new RegExp('id="' + id + '"'));
     assert.match(settings, new RegExp('id="' + id + '"'));
@@ -813,8 +814,10 @@ test("square TF artwork is the only brand mark across header, favicon and Tauri"
 
  
 test("dialogs, settings and Minecraft integration use clear grouped hierarchy", () => {
-  const help = html.slice(html.indexOf('<dialog id="helpDialog"'), html.indexOf("</dialog>", html.indexOf('<dialog id="helpDialog"')));
-  const settings = html.slice(html.indexOf('<dialog id="settingsDialog"'), html.indexOf("</dialog>", html.indexOf('<dialog id="settingsDialog"')));
+  const helpStart = html.indexOf('<section class="tf-modal" id="helpDialog"');
+  const settingsStart = html.indexOf('<section class="tf-modal" id="settingsDialog"');
+  const help = html.slice(helpStart, settingsStart);
+  const settings = html.slice(settingsStart, html.indexOf('<section class="mc-panel"', settingsStart));
   const minecraft = html.slice(html.indexOf('id="mcPanel"'), html.indexOf('id="home"'));
   assert.match(help, /class="dialog-section" aria-labelledby="helpFlowTitle"/);
   assert.match(help, /helpKeysTitle/);
