@@ -468,7 +468,7 @@ test("desktop window minimum size permits the compact responsive editor layout",
 
 test("batch export skips empty projects and stays enabled after project changes", () => {
   assert.match(html, /projects\.filter\(p=>p&&p\.textures&&Object\.keys\(p\.textures\)\.length\)/);
-  assert.match(html, /Exported \+exportable\.length/);
+  assert.match(html, /toast\("Exported "\+exportable\.length/);
   assert.match(html, /function render\(\)\{\$\("exportAll"\)\.disabled=!projects\.length/);
 });
 
