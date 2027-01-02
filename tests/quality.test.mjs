@@ -254,5 +254,5 @@ test("flood fill marks pixels when enqueued to avoid duplicate queue entries", (
 test("export validation rejects missing texture data and invalid PNG payloads", () => {
   const s = sandboxFor(["validatePngData", "validatePackProject"]);
   assert.throws(() => s.validatePngData("data:image/png;base64,not-a-png"), /PNG|invalid|signature/i);
-  assert.throws(() => s.validatePackProject({ name: "Bad", edition: "Java", version: "1.21.11", textures: { "minecraft/textures/block/stone.png": "data:image/png;base64,AAAA" } }), /PNG|invalid|texture/i);
+  assert.throws(() => s.validatePackProject({ name: "Bad", description: "Bad fixture", edition: "Java", version: "1.21.11", textures: { "minecraft/textures/block/stone.png": "data:image/png;base64,AAAA" } }), /PNG|invalid|texture/i);
 });
