@@ -43,7 +43,7 @@ function extractFunction(name) {
 }
 
 function sandboxFor(functionNames, extras = {}) {
-  const sandbox = { atob, Uint8Array, Uint32Array, Set, Error, console, ...extras };
+  const sandbox = { atob, Uint8Array, Uint32Array, Set, Error, console, structuredClone, ...extras };
   vm.createContext(sandbox);
   vm.runInContext(functionNames.map(extractFunction).join("\n"), sandbox);
   return sandbox;
@@ -97,4 +97,195 @@ test("pack validator rejects empty projects, unsafe paths and unsupported versio
   assert.throws(() => s.validatePackProject(null), /Project data is missing/);
   assert.throws(() => s.validatePackProject({ edition: "Java", name: "Test", description: "", textures: {} }), /at least one/);
   assert.throws(() => s.validatePackProject({ edition: "Java", name: "Test", description: "", version: "1.21.11", textures: { "../stone.png": "bad" } }), /Invalid texture path/);
+});
+
+test("Java exports write version-specific pack.mcmeta metadata", async () => {
+  class FakeZip {
+    constructor() { this.files = {}; }
+    file(path, data, options) { this.files[path] = { data, options }; return this; }
+    async generateAsync() { return this.files; }
+  }
+  const s = sandboxFor(["pngCrc32", "validatePngData", "validatePackProject", "makePackBlob"], {
+    JSZip: FakeZip,
+    packFormats: { "1.21.11": 75, "1.21.9": 69 },
+    bedrockTextureInfo: () => ({ path: "textures/blocks/stone", atlas: "terrain", key: "stone" })
+  });
+  const png = makePngDataUrl();
+  for (const [version, expected] of [["1.21.11", 75], ["1.21.9", 69]]) {
+    const files = await s.makePackBlob({ edition: "Java", name: "Test", description: "Test pack", version, textures: { "minecraft/textures/block/stone.png": png } });
+    const metadata = JSON.parse(files["pack.mcmeta"].data);
+    assert.equal(metadata.pack.pack_format, expected);
+    assert.deepEqual(metadata.pack.min_format, [expected, 0]);
+    assert.deepEqual(metadata.pack.max_format, [expected, 0]);
+    assert.ok(files["assets/minecraft/textures/block/stone.png"]);
+  }
+});
+
+test("Bedrock export writes a valid resource-pack manifest and atlas files", async () => {
+  class FakeZip {
+    constructor() { this.files = {}; }
+    file(path, data, options) { this.files[path] = { data, options }; return this; }
+    async generateAsync() { return this.files; }
+  }
+  let id = 0;
+  const s = sandboxFor(["buildBedrockPack"], {
+    JSZip: FakeZip,
+    terrainAtlasSource: { resource_pack_name: "Vanilla", texture_name: "atlas.terrain", texture_data: { stone: { textures: "textures/blocks/stone" } } },
+    itemAtlasSource: { resource_pack_name: "Vanilla", texture_name: "atlas.items", texture_data: {} },
+    bedrockTextureInfo: () => ({ path: "textures/blocks/stone", atlas: "terrain", key: "stone" }),
+    bedrockKey: () => "stone",
+    uuid: () => "00000000-0000-4000-8000-" + String(++id).padStart(12, "0")
+  });
+  const files = await s.buildBedrockPack({ name: "Test Bedrock", description: "Test pack" }, [["minecraft/textures/block/stone.png", makePngDataUrl()]], null);
+  const manifest = JSON.parse(files["manifest.json"].data);
+  assert.equal(manifest.format_version, 2);
+  assert.equal(manifest.header.name, "Test Bedrock");
+  assert.equal(manifest.modules[0].type, "resources");
+  assert.equal(manifest.header.uuid === manifest.modules[0].uuid, false);
+  assert.ok(files["textures/terrain_texture.json"]);
+  assert.ok(files["textures/item_texture.json"]);
+  assert.ok(files["textures/blocks/stone.png"]);
+});
+
+test("editor rotate transform swaps canvas dimensions and saves", () => {
+  const calls = [];
+  const original = {
+    width: 2, height: 3,
+    getContext: () => ({ drawImage: (...args) => calls.push(["original", ...args]) })
+  };
+  const temp = {
+    width: 0, height: 0,
+    getContext: () => ({ translate: (...args) => calls.push(["translate", ...args]), rotate: (...args) => calls.push(["rotate", ...args]), drawImage: (...args) => calls.push(["temp", ...args]) })
+  };
+  const s = sandboxFor(["transformCanvas"], {
+    canvas: () => original,
+    document: { createElement: () => temp },
+    selected: "minecraft/textures/block/stone.png",
+    snapshot: () => calls.push(["snapshot"]),
+    storeCanvas: () => calls.push(["save"]),
+    $: () => ({ textContent: "" })
+  });
+  s.transformCanvas("rotate");
+  assert.equal(original.width, 3);
+  assert.equal(original.height, 2);
+  assert.ok(calls.some(x => x[0] === "save"));
+});
+
+test("texture categories cover common vanilla library paths", () => {
+  const s = sandboxFor(["groupOf"]);
+  const cases = [
+    ["minecraft/textures/block/stone.png", "Blocks"],
+    ["minecraft/textures/item/iron_ingot.png", "Items"],
+    ["minecraft/textures/entity/zombie/zombie.png", "Entities"],
+    ["minecraft/textures/environment/rain.png", "Environment"],
+    ["minecraft/textures/gui/widgets.png", "GUI"],
+    ["minecraft/textures/particle/flame.png", "Particles"],
+    ["minecraft/textures/misc/enchanted_item_glint.png", "Miscellaneous"]
+  ];
+  for (const [path, expected] of cases) assert.equal(s.groupOf(path), expected, path);
+});
+
+test("project defaults and onboarding controls have matching dialog markup", () => {
+  for (const id of ["helpDialog", "settingsDialog", "helpOpen", "settingsOpen", "defaultEdition", "defaultVersion", "exportNaming", "dismissWelcome"]) {
+    assert.match(html, new RegExp('id="' + id + '"'), "missing UI element " + id);
+  }
+  assert.match(html, /textureforge\.preferences\.v1/);
+  assert.match(html, /textureforge\.welcomeDismissed/);
+  assert.match(html, /prefers-reduced-motion/);
+});
+
+test("editor flip transform preserves dimensions and saves", () => {
+  const calls = [];
+  const original = {
+    width: 4, height: 2,
+    getContext: () => ({ drawImage: (...args) => calls.push(["original", ...args]) })
+  };
+  const temp = {
+    width: 0, height: 0,
+    getContext: () => ({ translate: (...args) => calls.push(["translate", ...args]), scale: (...args) => calls.push(["scale", ...args]), drawImage: (...args) => calls.push(["temp", ...args]) })
+  };
+  const s = sandboxFor(["transformCanvas"], {
+    canvas: () => original,
+    document: { createElement: () => temp },
+    selected: "minecraft/textures/block/stone.png",
+    snapshot: () => calls.push(["snapshot"]),
+    storeCanvas: () => calls.push(["save"]),
+    $: () => ({ textContent: "" })
+  });
+  s.transformCanvas("flipH");
+  assert.equal(original.width, 4);
+  assert.equal(original.height, 2);
+  assert.ok(calls.some(x => x[0] === "scale" && x[1] === -1));
+  assert.ok(calls.some(x => x[0] === "save"));
+});
+
+test("library grouping cache is populated before first render", () => {
+  assert.match(html, /const group=groupOf\(path\);assetGroups\[path\]=group/);
+  assert.match(html, /assetGroupCounts\[group\]=\(assetGroupCounts\[group\]\|\|0\)\+1/);
+  assert.match(html, /\(assetGroups\[a\]\|\|groupOf\(a\)\)===category/);
+});
+
+test("project search and sorting are applied before project cards render", () => {
+  assert.match(html, /projects\.filter\(p=>!q\|\|\[p\.name,p\.edition,p\.version,p\.description\]/);
+  assert.match(html, /sort==="name"\?a\.name\.localeCompare\(b\.name\)/);
+  assert.match(html, /sort==="textures"\?Object\.keys\(b\.textures\|\|\{\}\)\.length/);
+  assert.match(html, /lastOpened/);
+});
+
+test("editor helper controls are wired to actions", () => {
+  for (const id of ["mirrorH", "mirrorV", "replaceColors", "outlinePixels", "ditherPixels", "recentColors", "copyTexture", "pasteTexture"]) {
+    assert.match(html, new RegExp('id="' + id + '"'));
+  }
+  for (const id of ["replaceColors", "outlinePixels", "ditherPixels"]) {
+    assert.ok(html.includes('$("' + id + '").onclick='), "missing handler for " + id);
+  }
+});
+
+test("flood fill marks pixels when enqueued to avoid duplicate queue entries", () => {
+  const start = html.indexOf("function floodFill(");
+  const end = html.indexOf("function setTool(", start);
+  const body = html.slice(start, end);
+  assert.match(body, /seen\[start\]=1/);
+  assert.match(body, /!seen\[pos-1\]/);
+  assert.match(body, /seen\[pos-1\]=1;queue\[tail\+\+\]=pos-1/);
+  assert.match(body, /seen\[pos\+1\]=1;queue\[tail\+\+\]=pos\+1/);
+});
+
+test("export validation rejects missing texture data and invalid PNG payloads", () => {
+  const s = sandboxFor(["validatePngData", "validatePackProject"]);
+  assert.throws(() => s.validatePngData("data:image/png;base64,not-a-png"), /PNG|invalid|signature/i);
+  assert.throws(() => s.validatePackProject({ name: "Bad", description: "Bad fixture", edition: "Java", version: "1.21.11", textures: { "minecraft/textures/block/stone.png": "data:image/png;base64,AAAA" } }), /PNG|invalid|texture/i);
+});
+
+test("colour replacement changes exact opaque RGB matches and preserves alpha", () => {
+  const s = sandboxFor(["replaceImageColor"]);
+  const image = { data: new Uint8ClampedArray([10, 20, 30, 255, 10, 20, 30, 0, 9, 20, 30, 255]) };
+  const count = s.replaceImageColor(image, [10, 20, 30], [200, 150, 100]);
+  assert.equal(count, 1);
+  assert.deepEqual([...image.data], [200, 150, 100, 255, 10, 20, 30, 0, 9, 20, 30, 255]);
+});
+
+test("outline helper only fills transparent pixels adjacent to visible pixels", () => {
+  const s = sandboxFor(["outlineTransparentEdges"]);
+  const image = { width: 3, height: 3, data: new Uint8ClampedArray(36) };
+  image.data.set([30, 40, 50, 255], (1 * 3 + 1) * 4);
+  const count = s.outlineTransparentEdges(image, [255, 0, 0]);
+  assert.equal(count, 4);
+  assert.deepEqual([...image.data.slice(0, 4)], [0, 0, 0, 0]);
+  assert.deepEqual([...image.data.slice((1 * 3) * 4, (1 * 3) * 4 + 4)], [255, 0, 0, 255]);
+  assert.deepEqual([...image.data.slice((1 * 3 + 1) * 4, (1 * 3 + 1) * 4 + 4)], [30, 40, 50, 255]);
+});
+
+test("dither helper shades alternating visible pixels and leaves transparent pixels untouched", () => {
+  const s = sandboxFor(["ditherShade"]);
+  const image = { width: 2, height: 2, data: new Uint8ClampedArray([
+    100, 100, 100, 255, 100, 100, 100, 0,
+    100, 100, 100, 255, 100, 100, 100, 255
+  ]) };
+  const count = s.ditherShade(image, [0, 0, 0]);
+  assert.equal(count, 2);
+  assert.deepEqual([...image.data.slice(0, 4)], [50, 50, 50, 255]);
+  assert.deepEqual([...image.data.slice(4, 8)], [100, 100, 100, 0]);
+  assert.deepEqual([...image.data.slice(8, 12)], [100, 100, 100, 255]);
+  assert.deepEqual([...image.data.slice(12, 16)], [50, 50, 50, 255]);
 });
