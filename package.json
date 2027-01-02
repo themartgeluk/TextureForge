@@ -9,7 +9,8 @@
     "preview": "vite preview --host 0.0.0.0",
     "tauri": "tauri",
     "validate:bedrock": "node scripts/validate-bedrock-atlases.mjs",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "bench": "node scripts/benchmark-library.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "2.0.0",
