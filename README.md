@@ -19,7 +19,7 @@ A Minecraft resource-pack editor built with Tauri 2, Rust, vanilla HTML/CSS/Java
 - Missing or unavailable thumbnails have a visible placeholder; the library does not silently substitute a different texture.
 
 ### Pixel editor
-- Brush, eraser, flood fill, line, rectangle and eyedropper.
+- Brush, eraser, flood fill, line, rectangle, filled rectangle, ellipse outline and eyedropper.
 - Undo/redo, grid, flip, rotate and horizontal/vertical mirrored drawing.
 - Exact colour replacement, transparent-edge outline and checker dither helper.
 - Zoom controls and wheel zoom; hold Space and drag or use the middle mouse button to pan.
@@ -29,7 +29,7 @@ A Minecraft resource-pack editor built with Tauri 2, Rust, vanilla HTML/CSS/Java
 ### Export and install
 - Java resource-pack ZIP export with `pack.mcmeta`, texture paths and optional `pack.png`.
 - Bedrock `.mcpack` export with manifest and the complete bundled vanilla terrain/item atlas definitions.
-- PNG signature, chunk, CRC32, dimension, path, duplicate and metadata validation before export.
+- PNG signature, chunk, CRC32, IHDR colour/depth/compression, dimensions, path, duplicate and metadata validation before export; rejects trailing data after IEND and unmapped Bedrock textures.
 - Native direct installation is available in the Tauri desktop app when a supported Minecraft directory is detected.
 
 ### Desktop account integration
@@ -82,6 +82,7 @@ Mojang's upstream repository states: "By downloading the files in this repositor
 - A short, dismissible quick-start guide and an in-app Help dialog explain the basic project, texture editing and export workflow.
 - Project defaults can be set for Java/Bedrock edition, Minecraft version and export filename convention. Defaults apply to new projects; existing project settings are preserved.
 - Keyboard focus indicators are visible, and non-essential UI motion is reduced when the operating system requests reduced motion.
+- Editor layout adapts to tablet and narrow mobile widths, with scrollable tool controls on smaller screens.
 - The editor supports zoom and pan, recent colour swatches, and copy/paste between textures with matching dimensions.
 - Texture category membership is cached after loading the Mojang asset index, avoiding repeated path classification during search and incremental rendering.
 
