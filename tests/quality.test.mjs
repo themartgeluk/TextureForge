@@ -393,3 +393,13 @@ test("pack metadata rejects control characters in names and descriptions", () =>
   assert.throws(() => s.validatePackProject({ ...base, name: "Bad" + String.fromCharCode(0) + "Name" }), /control characters/);
   assert.throws(() => s.validatePackProject({ ...base, description: "Bad" + String.fromCharCode(1) + "Description" }), /control characters/);
 });
+
+test("selection pointer cancellation restores its original marquee bounds", () => {
+  assert.match(html, /if\(selectionMoving&&selectionMoveOrigin&&selectionRect\)selectionRect=\{x:selectionMoveOrigin\.x,y:selectionMoveOrigin\.y/);
+  assert.match(html, /selectionMoveOrigin=null;drawSelection\(\)/);
+});
+test("desktop window minimum size permits the compact responsive editor layout", () => {
+  const config = readFileSync(new URL("../src-tauri/tauri.conf.json", import.meta.url), "utf8");
+  assert.match(config, /"minWidth": 640/);
+  assert.match(config, /"minHeight": 520/);
+});
