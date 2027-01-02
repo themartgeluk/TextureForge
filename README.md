@@ -2,6 +2,9 @@
 
 A Minecraft resource-pack editor built with Tauri 2, Rust, vanilla HTML/CSS/JavaScript and Vite. The interface uses a restrained Minecraft-inspired dark palette and keeps project data local.
 
+### Interface typography
+- The application UI uses the bundled [Monocraft](https://github.com/IdreesInc/Monocraft) font, a Minecraft-inspired typeface, with system sans-serif fallbacks for unsupported glyphs. The font is distributed under the SIL Open Font License 1.1; see `src/assets/fonts/OFL.txt` for the required copyright and license notice. Monocraft is an independent fan project and is not affiliated with Mojang or Microsoft.
+
 ## Features
 
 ### Projects
