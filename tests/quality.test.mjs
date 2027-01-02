@@ -786,3 +786,16 @@ test("0.4.0 release metadata stays aligned across npm, Tauri and Cargo", () => {
   assert.equal(lock.version, pkg.version);
   assert.equal(lock.packages[""].version, pkg.version);
 });
+
+
+test("square TF artwork is the only brand mark across header, favicon and Tauri", () => {
+  const logo = readFileSync(new URL("../src/assets/branding/textureforge-mark.svg", import.meta.url), "utf8");
+  const nativeLogo = readFileSync(new URL("../src-tauri/icons/icon.svg", import.meta.url), "utf8");
+  assert.equal(nativeLogo, logo, "Tauri source icon must match the browser brand artwork");
+  assert.match(html, /rel="icon"[^>]+textureforge-mark\.svg/);
+  assert.match(html, /class="brand-mark"[^>]+textureforge-mark\.svg/);
+  assert.doesNotMatch(html, /textureforge-wordmark|brand-wordmark/);
+  assert.match(logo, /#ffdc22/i);
+  assert.match(logo, /#2699f5/i);
+  assert.match(logo, /#000000/i);
+});
