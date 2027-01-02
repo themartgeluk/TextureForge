@@ -289,3 +289,22 @@ test("dither helper shades alternating visible pixels and leaves transparent pix
   assert.deepEqual([...image.data.slice(8, 12)], [100, 100, 100, 255]);
   assert.deepEqual([...image.data.slice(12, 16)], [50, 50, 50, 255]);
 });
+
+test("texture search index is built once and reused for filtering", () => {
+  assert.match(html, /assetSearchIndex\[path\]=path\.toLowerCase\(\)/);
+  assert.match(html, /\(assetSearchIndex\[a\]\|\|a\.toLowerCase\(\)\)\.includes\(q\)/);
+  assert.match(html, /setTimeout\(renderAssets,55\)/);
+});
+
+test("export validation rejects missing or array texture maps", () => {
+  const s = sandboxFor(["validatePackProject"]);
+  const base = { name: "Pack", description: "Test", edition: "Java", version: "1.21.11" };
+  assert.throws(() => s.validatePackProject({ ...base, textures: null }), /texture map/i);
+  assert.throws(() => s.validatePackProject({ ...base, textures: [] }), /texture map/i);
+});
+
+test("project search supports edition and version as well as project name", () => {
+  assert.match(html, /\[p\.name,p\.edition,p\.version,p\.description\]/);
+  assert.match(html, /projectSearch/);
+  assert.match(html, /projectSort/);
+});
