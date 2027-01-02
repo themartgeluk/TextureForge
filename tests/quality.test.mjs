@@ -700,3 +700,17 @@ test("preference reader restores defaults, normalizes saved values and tolerates
     showWelcome: true, confirmDestructive: true
   });
 });
+
+
+test("pack export filenames sanitize unsafe characters and fall back for empty names", () => {
+  const s = sandboxFor(["safePackFilename"]);
+  assert.equal(s.safePackFilename("  My Pack / v1.21.11  "), "My-Pack-v1-21-11");
+  assert.equal(s.safePackFilename("../Stone Texture.png"), "Stone-Texture-png");
+  assert.equal(s.safePackFilename("Pack__-v1"), "Pack__-v1");
+  assert.equal(s.safePackFilename("###"), "TextureForge-Pack");
+  assert.equal(s.safePackFilename(""), "TextureForge-Pack");
+  assert.equal(s.safePackFilename(null), "TextureForge-Pack");
+  for (const name of ["My Pack / v1.21.11", "../Stone Texture.png", "###", ""]) {
+    assert.doesNotMatch(s.safePackFilename(name), /[\\/]/, "export filename must not contain path separators");
+  }
+});
