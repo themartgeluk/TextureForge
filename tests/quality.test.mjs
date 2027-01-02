@@ -366,3 +366,9 @@ test("pixel filter buttons are wired into the editor", () => {
     assert.ok(html.includes('$(id).onclick='));
   }
 });
+
+
+test("all shape tools commit their final pointer position", () => {
+  const pointerUp = html.slice(html.indexOf('canvas().addEventListener("pointerup",e=>{if(paintDown)'));
+  assert.match(pointerUp, /if\(isShapeTool\(paintTool\)\)/);
+});
