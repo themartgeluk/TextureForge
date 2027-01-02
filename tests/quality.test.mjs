@@ -220,7 +220,39 @@ test("editor flip transform preserves dimensions and saves", () => {
 });
 
 test("library grouping cache is populated before first render", () => {
-  assert.match(html, /assetGroups\[path\]=groupOf\(path\)/);
+  assert.match(html, /const group=groupOf\(path\);assetGroups\[path\]=group/);
   assert.match(html, /assetGroupCounts\[group\]=\(assetGroupCounts\[group\]\|\|0\)\+1/);
   assert.match(html, /\(assetGroups\[a\]\|\|groupOf\(a\)\)===category/);
+});
+
+test("project search and sorting are applied before project cards render", () => {
+  assert.match(html, /projects\.filter\(p=>!q\|\|\[p\.name,p\.edition,p\.version,p\.description\]/);
+  assert.match(html, /sort==="name"\?a\.name\.localeCompare\(b\.name\)/);
+  assert.match(html, /sort==="textures"\?Object\.keys\(b\.textures\|\|\{\}\)\.length/);
+  assert.match(html, /lastOpened/);
+});
+
+test("editor helper controls are wired to actions", () => {
+  for (const id of ["mirrorH", "mirrorV", "replaceColors", "outlinePixels", "ditherPixels", "recentColors", "copyTexture", "pasteTexture"]) {
+    assert.match(html, new RegExp('id="' + id + '"'));
+  }
+  for (const id of ["replaceColors", "outlinePixels", "ditherPixels"]) {
+    assert.match(html, new RegExp('\\$\\("' + id + '"\\)\\.onclick'));
+  }
+});
+
+test("flood fill marks pixels when enqueued to avoid duplicate queue entries", () => {
+  const start = html.indexOf("function floodFill(");
+  const end = html.indexOf("function setTool(", start);
+  const body = html.slice(start, end);
+  assert.match(body, /seen\[start\]=1/);
+  assert.match(body, /!seen\[pos-1\]/);
+  assert.match(body, /seen\[pos-1\]=1;queue\[tail\+\+\]=pos-1/);
+  assert.match(body, /seen\[pos\+1\]=1;queue\[tail\+\+\]=pos\+1/);
+});
+
+test("export validation rejects missing texture data and invalid PNG payloads", () => {
+  const s = sandboxFor(["validatePngData", "validatePackProject"]);
+  assert.throws(() => s.validatePngData("data:image/png;base64,not-a-png"), /PNG|invalid|signature/i);
+  assert.throws(() => s.validatePackProject({ name: "Bad", edition: "Java", version: "1.21.11", textures: { "minecraft/textures/block/stone.png": "data:image/png;base64,AAAA" } }), /PNG|invalid|texture/i);
 });
