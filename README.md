@@ -77,6 +77,14 @@ Mojang's upstream repository states: "By downloading the files in this repositor
 
 **Compatibility status:** Atlas definitions are bundled and the export structure is generated from them, but the resulting packs have not been opened in a real Bedrock installation. Full Bedrock runtime compatibility is not claimed.
 
+## Interface and accessibility
+
+- A short, dismissible quick-start guide and an in-app Help dialog explain the basic project, texture editing and export workflow.
+- Project defaults can be set for Java/Bedrock edition, Minecraft version and export filename convention. Defaults apply to new projects; existing project settings are preserved.
+- Keyboard focus indicators are visible, and non-essential UI motion is reduced when the operating system requests reduced motion.
+- The editor supports zoom and pan, recent colour swatches, and copy/paste between textures with matching dimensions.
+- Texture category membership is cached after loading the Mojang asset index, avoiding repeated path classification during search and incremental rendering.
+
 ## Known limitations and verification
 
 - The vanilla library lists PNG assets from the selected Java asset index. Non-PNG assets such as animation metadata, shaders, models, sounds and fonts are not editable through the pixel-texture list.
