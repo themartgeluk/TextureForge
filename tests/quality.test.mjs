@@ -773,6 +773,7 @@ test("square TF branding uses one responsive mark in the header", () => {
   assert.match(html, /class="brand-mark"[^>]+textureforge-mark\.svg/);
   assert.match(html, /rel="icon"[^>]+textureforge-mark\.svg/);
   assert.doesNotMatch(html, /textureforge-wordmark|brand-wordmark/);
+  assert.match(html, /\.brand-mark\{display:block;width:46px;height:46px/);
 });
 
 test("0.4.0 release metadata stays aligned across npm, Tauri and Cargo", () => {
