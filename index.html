@@ -130,7 +130,7 @@ $("pasteTexture").onclick=()=>{if(!copiedTexture){toast("Copy a texture first");
 
 function snapshot(){let c=canvas();if(!c.width)return;paintUndo.push(c.getContext("2d").getImageData(0,0,c.width,c.height));if(paintUndo.length>40)paintUndo.shift();paintRedo=[];updateHistory()}
 function updateHistory(){$("undoPaint").disabled=!paintUndo.length;$("redoPaint").disabled=!paintRedo.length}
-function drawSnapshot(data){let c=canvas();c.getContext("2d").putImageData(data,0,0);storeCanvas()}
+function drawSnapshot(data){let c=canvas();c.getContext("2d").putImageData(data,0,0);clearSelection();storeCanvas()}
 function storeCanvas(){if(!selected)return;try{let p=current();p.textures[selected]=canvas().toDataURL("image/png");p.updated=Date.now();persist();$("assetStats").textContent=assets.length.toLocaleString()+" vanilla textures · "+visibleAssets().length.toLocaleString()+" shown in "+category.toLowerCase()+" · "+Object.keys(current().textures||{}).length+" edited"}catch(e){toast("Could not save this texture — image may be too large")}}
 function point(e){let c=canvas(),r=c.getBoundingClientRect();return {x:Math.max(0,Math.min(c.width-1,Math.floor((e.clientX-r.left)*c.width/r.width))),y:Math.max(0,Math.min(c.height-1,Math.floor((e.clientY-r.top)*c.height/r.height)))}}
 function mirrorTransforms(){let c=canvas(),t=[{x:0,y:0}];if(mirrorX)t.push({x:c.width-1,y:0,flipX:true});if(mirrorY)t.push({x:0,y:c.height-1,flipY:true});if(mirrorX&&mirrorY)t.push({x:c.width-1,y:c.height-1,flipX:true,flipY:true});return t}
