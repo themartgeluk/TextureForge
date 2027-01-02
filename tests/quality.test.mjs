@@ -567,3 +567,29 @@ test("project save and load round-trip preserves normalized project data", async
   const loaded = await s.readDatabase(db, "projects");
   assert.equal(JSON.stringify(s.normalizeProjectCollection(loaded)), JSON.stringify(s.normalizeProjectCollection(original)));
 });
+
+test("editor toolbar and canvas expose semantic accessibility information", () => {
+  assert.match(html, /class="painttools" role="toolbar" aria-label="Texture editing tools"/);
+  assert.match(html, /id="paintCanvas"[^>]*aria-describedby="canvasHelp" tabindex="0"/);
+  assert.match(html, /id="canvasInfo" role="status" aria-live="polite"/);
+  assert.match(html, /id="paintColor"[^>]*aria-label="Brush colour"/);
+  assert.match(html, /id="brushSize"[^>]*aria-label="Brush size in pixels"/);
+  assert.match(html, /id="search" type="search" aria-label="Search vanilla textures"/);
+});
+
+test("texture categories and assets expose their selected state", () => {
+  assert.match(html, /aria-label","Texture categories"/);
+  assert.match(html, /data-cat="\'\+c\+\'" aria-pressed="/);
+  assert.match(html, /data-asset="\'\+a\+\'" aria-pressed="/);
+  assert.match(html, /id="gridPaint" aria-pressed="false"/);
+});
+
+test("selection can be nudged with arrow keys and shift for larger steps", () => {
+  const start = html.indexOf('document.addEventListener("keydown",e=>{let tag');
+  const end = html.indexOf('});', start);
+  const handler = html.slice(start, end);
+  assert.match(handler, /"arrowleft","arrowright","arrowup","arrowdown"/);
+  assert.match(handler, /e\.shiftKey\?10:1/);
+  assert.match(handler, /selectionMoveOrigin/);
+  assert.match(handler, /Math\.max\(0,Math\.min\(maxX/);
+});
