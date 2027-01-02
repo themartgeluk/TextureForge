@@ -623,3 +623,35 @@ test("settings restore sensible Java 1.21.11 defaults and quick-start preference
   assert.match(html, /confirmDestructive"\)\.checked=true/);
   assert.match(html, /welcomeGuide"\)\.hidden=!p\.showWelcome/);
 });
+
+test("asset filtering memoizes unchanged category and query across pagination renders", () => {
+  const s = sandboxFor(["createAssetFilter", "groupOf"], {});
+  let groupCalls = 0;
+  const original = s.groupOf;
+  s.groupOf = (path) => { groupCalls++; return original(path); };
+  const filter = s.createAssetFilter();
+  const paths = ["minecraft/textures/block/stone.png", "minecraft/textures/item/apple.png", "minecraft/textures/block/dirt.png"];
+  const groups = Object.create(null), index = Object.create(null);
+  const first = filter(paths, groups, index, "Blocks", "");
+  assert.deepEqual([...first], [paths[0], paths[2]]);
+  const callsAfterFirst = groupCalls;
+  const second = filter(paths, groups, index, "Blocks", "");
+  assert.equal(second, first, "same query should reuse the filtered result");
+  assert.equal(groupCalls, callsAfterFirst, "pagination rerender should not rescan paths");
+  const search = filter(paths, groups, index, "Blocks", "dirt");
+  assert.deepEqual([...search], [paths[2]]);
+  const otherCategory = filter(paths, groups, index, "Items", "");
+  assert.deepEqual([...otherCategory], [paths[1]]);
+  const changedPaths = [...paths];
+  assert.deepEqual([...filter(changedPaths, groups, index, "Blocks", "")], [paths[0], paths[2]], "new asset index must invalidate cached results");
+});
+
+test("asset filter is case-insensitive and searches normalized texture paths", () => {
+  const s = sandboxFor(["createAssetFilter", "groupOf"]);
+  const filter = s.createAssetFilter();
+  const paths = ["minecraft/textures/block/Polished_Granite.png", "minecraft/textures/item/Golden_Apple.png"];
+  const groups = { [paths[0]]: "Blocks", [paths[1]]: "Items" };
+  const index = { [paths[0]]: paths[0].toLowerCase(), [paths[1]]: paths[1].toLowerCase() };
+  assert.deepEqual([...filter(paths, groups, index, "All textures", "GOLDEN")], [paths[1]]);
+  assert.deepEqual([...filter(paths, groups, index, "Blocks", "POLISHED_GRANITE")], [paths[0]]);
+});
