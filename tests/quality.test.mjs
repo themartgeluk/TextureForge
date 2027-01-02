@@ -769,10 +769,11 @@ test("backup, recovery and batch export actions live in Settings rather than the
 });
 
 
-test("0.4.0 branding assets are wired as independent responsive header slots", () => {
-  assert.match(html, /class="brand-wordmark" src="\.\/src\/assets\/branding\/textureforge-wordmark\.svg"/);
-  assert.match(html, /class="brand-mark" src="\.\/src\/assets\/branding\/textureforge-mark\.svg"/);
-  assert.match(html, /@media\(max-width:560px\)\{\.brand-wordmark\{display:none\}\.brand-mark\{display:block\}\}/);
+test("square TF branding uses one responsive mark in the header", () => {
+  assert.match(html, /class="brand-mark"[^>]+textureforge-mark\.svg/);
+  assert.match(html, /rel="icon"[^>]+textureforge-mark\.svg/);
+  assert.doesNotMatch(html, /textureforge-wordmark|brand-wordmark/);
+  assert.match(html, /\.brand-mark\{display:block;width:46px;height:46px/);
 });
 
 test("0.4.0 release metadata stays aligned across npm, Tauri and Cargo", () => {
@@ -785,4 +786,17 @@ test("0.4.0 release metadata stays aligned across npm, Tauri and Cargo", () => {
   assert.match(cargo, new RegExp('version = "' + pkg.version + '"'));
   assert.equal(lock.version, pkg.version);
   assert.equal(lock.packages[""].version, pkg.version);
+});
+
+
+test("square TF artwork is the only brand mark across header, favicon and Tauri", () => {
+  const logo = readFileSync(new URL("../src/assets/branding/textureforge-mark.svg", import.meta.url), "utf8");
+  const nativeLogo = readFileSync(new URL("../src-tauri/icons/icon.svg", import.meta.url), "utf8");
+  assert.equal(nativeLogo, logo, "Tauri source icon must match the browser brand artwork");
+  assert.match(html, /rel="icon"[^>]+textureforge-mark\.svg/);
+  assert.match(html, /class="brand-mark"[^>]+textureforge-mark\.svg/);
+  assert.doesNotMatch(html, /textureforge-wordmark|brand-wordmark/);
+  assert.match(logo, /#ffdc22/i);
+  assert.match(logo, /#2699f5/i);
+  assert.match(logo, /#000000/i);
 });
