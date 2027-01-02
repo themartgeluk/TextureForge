@@ -2,8 +2,25 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
+import { deflateSync } from "node:zlib";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+
+
+function makePngDataUrl() {
+  const crc32 = (data) => {
+    let crc = 0xffffffff;
+    for (const byte of data) { crc ^= byte; for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0); }
+    return (crc ^ 0xffffffff) >>> 0;
+  };
+  const chunk = (type, data) => {
+    const name = Buffer.from(type), body = Buffer.concat([name, data]), out = Buffer.alloc(data.length + 12);
+    out.writeUInt32BE(data.length, 0); body.copy(out, 4); out.writeUInt32BE(crc32(body), data.length + 8); return out;
+  };
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(1, 0); ihdr.writeUInt32BE(1, 4); ihdr[8] = 8; ihdr[9] = 6;
+  const bytes = Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]), chunk("IHDR", ihdr), chunk("IDAT", deflateSync(Buffer.from([0, 0, 0, 0, 0]))), chunk("IEND", Buffer.alloc(0))]);
+  return "data:image/png;base64," + bytes.toString("base64");
+}
 
 function extractFunction(name) {
   const start = html.indexOf("function " + name + "(");
@@ -34,7 +51,7 @@ function sandboxFor(functionNames, extras = {}) {
 
 test("PNG validator accepts a valid 1x1 PNG and rejects corrupt data", () => {
   const s = sandboxFor(["pngCrc32", "validatePngData"]);
-  const png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l1sAAAAASUVORK5CYII=";
+  const png = makePngDataUrl();
   assert.equal(s.validatePngData(png, "fixture").width, 1);
   assert.throws(() => s.validatePngData("data:image/png;base64,AAAA", "bad"), /signature|length/i);
   const corrupted = png.slice(0, -8) + "AAAAAAA=";
