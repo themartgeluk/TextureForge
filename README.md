@@ -67,6 +67,10 @@ npm run tauri build -- --bundles nsis
 
 The repository's GitHub Actions workflow builds the Windows NSIS installer and uploads it as a 30-day workflow artifact.
 
+### Performance profiling
+
+Run `npm run profile` to compare repeated texture-search scans with a precomputed lowercase index at 10k, 50k and 100k synthetic texture paths. The report includes median and p95 timings, match parity, a speed ratio and heap usage. Set `TEXTUREFORGE_PROFILE_SIZES` and `TEXTUREFORGE_PROFILE_ROUNDS` to adjust the workload. This is a repeatable Node.js microbenchmark, not a substitute for profiling the live Tauri/WebView interface.
+
 ## Bedrock atlas source and compatibility
 
 The bundled files `src/bedrock/terrain_texture.json` and `src/bedrock/item_texture.json` are derived from Mojang's public [bedrock-samples](https://github.com/Mojang/bedrock-samples) repository, pinned for this release to source commit `8f675ac1018d3c170a8cc1027421275c7867ad2b`.

@@ -342,3 +342,27 @@ test("PNG validator rejects invalid IHDR compression settings", () => {
   const s = sandboxFor(["pngCrc32","validatePngData"]);
   assert.throws(() => s.validatePngData(bad,"bad IHDR"), /colour format|compression settings/);
 });
+
+test("filled ellipse tool is exposed, rendered and committed on pointer release", () => {
+  assert.match(html, /data-tool="ellipseFill"/);
+  assert.match(html, /tool==="ellipseFill"\)ctx\.fill\(\)/);
+  assert.match(html, /paintTool==="ellipseFill"/);
+});
+test("library profiling command has bounded inputs and reports median and p95", () => {
+  const script = readFileSync(new URL("../scripts/profile-library.mjs", import.meta.url), "utf8");
+  assert.match(script, /TEXTUREFORGE_PROFILE_SIZES/);
+  assert.match(script, /TEXTUREFORGE_PROFILE_ROUNDS/);
+  assert.match(script, /medianMs/);
+  assert.match(script, /p95Ms/);
+  assert.match(script, /speedRatio/);
+});
+
+test("export destination validation rejects unsafe Bedrock atlas paths", () => {
+  const s = sandboxFor(["pngCrc32", "validatePngData", "validatePackProject"], {
+    bedrockTextureInfo: () => ({ path: "../outside", atlas: "terrain", key: "bad" })
+  });
+  assert.throws(() => s.validatePackProject({
+    name: "Bad Bedrock", description: "", edition: "Bedrock", version: "1.21.11",
+    textures: { "minecraft/textures/block/stone.png": makePngDataUrl() }
+  }), /Unsafe export destination/);
+});
