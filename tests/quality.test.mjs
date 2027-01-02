@@ -390,6 +390,6 @@ test("local recovery restore is available and does not silently replace current 
 test("pack metadata rejects control characters in names and descriptions", () => {
   const s = sandboxFor(["validatePackProject"]);
   const base = { edition: "Java", name: "Pack", description: "", version: "1.21.11", textures: { "minecraft/textures/block/stone.png": makePngDataUrl() } };
-  assert.throws(() => s.validatePackProject({ ...base, name: "Bad\\u0000Name" }), /control characters/);
-  assert.throws(() => s.validatePackProject({ ...base, description: "Bad\\u0001Description" }), /control characters/);
+  assert.throws(() => s.validatePackProject({ ...base, name: "Bad" + String.fromCharCode(0) + "Name" }), /control characters/);
+  assert.throws(() => s.validatePackProject({ ...base, description: "Bad" + String.fromCharCode(1) + "Description" }), /control characters/);
 });
