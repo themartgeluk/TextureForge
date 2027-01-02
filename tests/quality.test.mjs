@@ -523,15 +523,18 @@ test("IndexedDB writes resolve only after transaction completion and reject abor
   complete();
   await pending;
   assert.equal(settled, true);
-  const failedDb = { transaction: () => ({ objectStore: () => ({ put() {} }), oncomplete: null, onerror: null, onabort: null }) };
+  let abort;
+  const failedDb = { transaction: () => {
+    const tx = { objectStore: () => ({ put() {} }), oncomplete: null, onerror: null, onabort: null, error: new Error("QuotaExceededError") };
+    abort = () => tx.onabort();
+    return tx;
+  }};
   const failed = s.writeDatabase(failedDb, "projects", []);
   await Promise.resolve();
-  // Simulate the browser's quota/transaction abort path.
-  const tx = failedDb.transaction();
-  assert.equal(typeof tx.onabort, "object");
-  assert.equal(typeof failed.catch, "function");
+  const rejected = assert.rejects(failed, /QuotaExceededError/);
+  abort();
+  await rejected;
 });
-
 test("storage save failures have a persistent accessible warning surface", () => {
   assert.match(html, /id="storageNotice" class="storage-notice" hidden role="status"/);
   assert.match(html, /setStorageNotice\("Project save failed/);
