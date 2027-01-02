@@ -388,3 +388,17 @@ test("active drawing tool exposes its selected state to assistive technology", (
 test("recent colour swatches have descriptive accessible names", () => {
   assert.match(html, /aria-label="Set brush colour to /);
 });
+
+test("editor controls publish their keyboard shortcuts through aria-keyshortcuts", () => {
+  for (const [tool, key] of Object.entries({brush:"B",eraser:"E",fill:"G",line:"L",rect:"R",rectFill:"Shift+R",ellipse:"O",ellipseFill:"Shift+O",picker:"I"})) {
+    assert.match(html, new RegExp('data-tool="' + tool + '" aria-keyshortcuts="' + key.replace("+","\\+") + '"'));
+  }
+  assert.match(html, /id="undoPaint" aria-keyshortcuts="Control\+Z Meta\+Z"/);
+  assert.match(html, /id="redoPaint" aria-keyshortcuts="Control\+Shift\+Z Meta\+Shift\+Z Control\+Y Meta\+Y"/);
+});
+test("drawing tool selected state is initialized for the default brush", () => {
+  assert.match(html, /data-tool="brush" class="active" aria-keyshortcuts="B"/);
+  const start = html.indexOf("function setTool(");
+  const end = html.indexOf("function showSelected(", start);
+  assert.match(html.slice(start, end), /setAttribute\("aria-pressed",String\(active\)\)/);
+});
