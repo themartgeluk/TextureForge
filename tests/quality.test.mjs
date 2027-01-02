@@ -222,7 +222,7 @@ test("editor flip transform preserves dimensions and saves", () => {
 test("library grouping cache is populated before first render", () => {
   assert.match(html, /const group=groupOf\(path\);assetGroups\[path\]=group/);
   assert.match(html, /assetGroupCounts\[group\]=\(assetGroupCounts\[group\]\|\|0\)\+1/);
-  assert.match(html, /\(assetGroups\[a\]\|\|groupOf\(a\)\)===category/);
+  assert.match(html, /\(groups\[path\]\|\|groupOf\(path\)\)===selectedCategory/);
 });
 
 test("project search and sorting are applied before project cards render", () => {
@@ -292,7 +292,7 @@ test("dither helper shades alternating visible pixels and leaves transparent pix
 
 test("texture search index is built once and reused for filtering", () => {
   assert.match(html, /assetSearchIndex\[path\]=path\.toLowerCase\(\)/);
-  assert.match(html, /\(assetSearchIndex\[a\]\|\|a\.toLowerCase\(\)\)\.includes\(q\)/);
+  assert.match(html, /\(index\[path\]\|\|path\.toLowerCase\(\)\)\.includes\(q\)/);
   assert.match(html, /setTimeout\(renderAssets,55\)/);
 });
 
