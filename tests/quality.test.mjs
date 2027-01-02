@@ -809,3 +809,36 @@ test("square TF artwork is the only brand mark across header, favicon and Tauri"
   assert.match(logo, /#2699f5/i);
   assert.match(logo, /#000000/i);
 });
+
+ 
+test("dialogs, settings and Minecraft integration use clear grouped hierarchy", () => {
+  const help = html.slice(html.indexOf('<dialog id="helpDialog"'), html.indexOf("</dialog>", html.indexOf('<dialog id="helpDialog"')));
+  const settings = html.slice(html.indexOf('<dialog id="settingsDialog"'), html.indexOf("</dialog>", html.indexOf('<dialog id="settingsDialog"')));
+  const minecraft = html.slice(html.indexOf('id="mcPanel"'), html.indexOf('id="home"'));
+  assert.match(help, /class="dialog-section" aria-labelledby="helpFlowTitle"/);
+  assert.match(help, /helpKeysTitle/);
+  assert.match(help, /helpExportTitle/);
+  assert.match(settings, /settingsDefaultsTitle/);
+  assert.match(settings, /settingsDataTitle/);
+  assert.match(settings, /settingsBehaviourTitle/);
+  assert.match(minecraft, /mcPanelTitle/);
+  assert.match(minecraft, /mcInstallTitle/);
+  assert.match(minecraft, /mcAccountTitle/);
+  assert.match(html, /\.mc-panel\{max-height:min\(82vh,760px\);overflow-y:auto/);
+});
+
+test("project home explicitly distinguishes empty, one-project and many-project states", () => {
+  assert.match(html, /<main id="home" data-project-state="empty" data-visible-projects="0">/);
+  assert.match(html, /id="projectStateHint" class="project-state-hint" hidden/);
+  assert.match(html, /dataset\.projectState=projects\.length===0\?"empty":projects\.length===1\?"one":"many"/);
+  assert.match(html, /ONE PROJECT · Your workspace is focused on this pack/);
+  assert.match(html, /#home\[data-project-state="one"\] #projects \.card\{display:grid/);
+  assert.match(html, /#home\[data-project-state="many"\] #projects\{grid-template-columns:repeat\(auto-fill/);
+});
+
+test("dialogs and Minecraft panel remain usable on narrow phone viewports", () => {
+  assert.match(html, /@media\(max-width:760px\)[\s\S]*?dialog\{width:calc\(100vw - 18px\)/);
+  assert.match(html, /@media\(max-width:760px\)[\s\S]*?\.mc-panel\{position:fixed;inset:68px 9px auto/);
+  assert.match(html, /@media\(max-width:420px\)[\s\S]*?\.settings-data-actions\{grid-template-columns:1fr\}/);
+  assert.match(html, /dialog \.dialog-actions\{position:sticky/);
+});
