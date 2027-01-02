@@ -458,6 +458,7 @@ test("pack metadata rejects control characters in names and descriptions", () =>
 test("selection pointer cancellation restores its original marquee bounds", () => {
   assert.match(html, /if\(selectionMoving&&selectionMoveOrigin&&selectionRect\)selectionRect=\{x:selectionMoveOrigin\.x,y:selectionMoveOrigin\.y/);
   assert.match(html, /selectionMoveOrigin=null;drawSelection\(\)/);
+  assert.match(html, /if\(paintDown&&paintTool!=="select"\)/);
 });
 test("desktop window minimum size permits the compact responsive editor layout", () => {
   const config = readFileSync(new URL("../src-tauri/tauri.conf.json", import.meta.url), "utf8");
