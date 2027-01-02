@@ -50,7 +50,15 @@ Capture these from the built desktop application and a real narrow viewport befo
 - PNG signature, chunk, CRC32, IHDR colour/depth/compression, dimensions, path, duplicate and metadata validation before export; rejects trailing data after IEND and unmapped Bedrock textures.
 - Native direct installation is available in the Tauri desktop app when a supported Minecraft directory is detected.
 
-### Desktop account integration
+## Install on Windows
+
+1. Open the [TextureForge GitHub Releases](https://github.com/themartgeluk/TextureForge/releases) page.
+2. Choose the **0.4.0** release and download **`TextureForge_0.4.0_x64-setup.exe`** from its Assets section once the release is published.
+3. Run the installer and follow the Windows setup prompts, then launch TextureForge from the Start menu.
+
+The CI workflow also publishes a temporary Actions artifact named **`TextureForge-0.4.0-Windows-Installer`**. It contains the Windows NSIS installer and is retained for 30 days; use the GitHub Release asset for the permanent, versioned download once published. The artifact is a ZIP download from Actions, not the installer executable itself.
+
+## Desktop account integration
 - Windows Minecraft installation detection.
 - Microsoft device-code authentication through the native Tauri backend; no password is requested by TextureForge.
 - OAuth/Xbox token data is held in native process memory and is not written to localStorage or project backups.
@@ -120,4 +128,4 @@ Mojang's upstream repository states: "By downloading the files in this repositor
 
 ## Release
 
-See [CHANGELOG.md](CHANGELOG.md) for the 0.4.0 changes. The npm, Tauri and Cargo package metadata are kept on the same version.
+See [CHANGELOG.md](CHANGELOG.md) for the 0.4.0 changes and [the 0.4.0 release notes draft](docs/releases/0.4.0.md) for the GitHub Release copy. The npm, Tauri and Cargo package metadata are kept on the same version.
